@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nametag studio 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Pacifico&family=Lobster&family=Dancing+Script:wght@700&family=Kaushan+Script&family=Yellowtail&family=Chewy&family=Bangers&family=Luckiest+Guy&family=Bowlby+One&family=Titan+One&family=Lilita+One&family=Sigmar+One&family=Bubblegum+Sans&family=Boogaloo&family=Shrikhand&family=Fredoka:wght@700&family=Permanent+Marker&family=Black+Ops+One&family=Rammetto+One&family=Paytone+One&family=Londrina+Solid:wght@900&family=Bebas+Neue&family=Anton&family=Oswald:wght@700&family=League+Gothic&family=Fjalla+One&family=Allura&family=Great+Vibes&family=Parisienne&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#e9efee; --bg2:#f6f9f8; --panel:#ffffff; --ink:#14282a; --muted:#6b7b7c; --line:#dfe7e6;
+  --deep:#1b3a37; --deep2:#14302d; --lime:#d5f45c; --limeink:#1d2a05; --soft:#eef7d4;
+  --view:#e6eeec; --grid:#c9d6d4;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1716; --bg2:#121d1c; --panel:#172423; --ink:#e8f1ef; --muted:#93a6a4; --line:#27393a;
+    --soft:#26331a; --view:#101a19; --grid:#243433;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1716; --bg2:#121d1c; --panel:#172423; --ink:#e8f1ef; --muted:#93a6a4; --line:#27393a;
+  --soft:#26331a; --view:#101a19; --grid:#243433;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  background-image:radial-gradient(900px 400px at 50% -100px,var(--bg2),transparent)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px;box-shadow:0 0 0 4px var(--deep)}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;letter-spacing:-.01em}
+.brand svg{width:22px;height:22px}
+.badge3d{background:var(--lime);color:var(--limeink);font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px}
+.seg{display:flex;background:var(--bg);padding:3px;border-radius:10px;gap:2px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:8px;font-weight:600;font-size:12px;color:var(--muted)}
+.seg button.on{background:var(--deep);color:#fff}
+.user{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;border:1px solid var(--line);padding:5px 10px;border-radius:10px;background:var(--panel)}
+.avatar{width:22px;height:22px;border-radius:50%;background:var(--deep);color:var(--lime);display:grid;place-items:center;font-size:10px;font-weight:800}
+
+main{max-width:1000px;margin:0 auto;padding:16px 16px 40px}
+/* hero */
+.hero{position:relative;overflow:hidden;background:var(--deep);color:#fff;border-radius:16px;padding:20px 24px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.hero::before{content:"NORA   MAJLILA   ZURIWATI   HAYATI   ZULAILI   AINA   SOFEA";position:absolute;inset:0;padding:14px;font-weight:800;font-size:26px;line-height:1.7;letter-spacing:.08em;color:rgba(255,255,255,.06);transform:rotate(-8deg) scale(1.3);word-spacing:18px;pointer-events:none;overflow:hidden}
+.hero>*{position:relative}
+.hero .kick{color:var(--lime);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:0 0 8px}
+.hero h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em;line-height:1.1}
+.hero p{margin:0;font-size:12px;color:#cfe0dd}
+.hero .spec{text-align:right;font-size:11px;color:#cfe0dd}
+.hero .spec b{display:block;color:#9fb8b3;font-size:9px;letter-spacing:.14em;margin-bottom:6px}
+
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 6px}
+.tool{display:flex;align-items:center;gap:10px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.tool .ic{flex:none;width:30px;height:30px;border-radius:9px;background:var(--bg);display:grid;place-items:center}
+.tool .ic svg{width:16px;height:16px}
+.tool b{display:block;font-size:12px}
+.tool small{display:block;color:var(--muted);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.tool.on .ic{background:var(--lime);color:var(--limeink)}
+.tool.on small{color:#b5cbc7}
+.plan{font-size:10px;color:var(--muted);margin:6px 0 12px}
+
+/* workspace */
+.work{display:grid;grid-template-columns:minmax(260px,320px) 1fr;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:560px}
+.side{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.side-head{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 10px;font-weight:700;font-size:13px;border-bottom:1px solid var(--line)}
+.side-body{padding:14px;overflow:auto;max-height:640px;display:flex;flex-direction:column;gap:14px}
+.sec-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:12px;margin:0}
+.sec-title i{width:16px;height:16px;border-radius:5px;background:var(--soft);display:grid;place-items:center;font-style:normal;font-size:9px}
+label.f{display:block;font-size:10px;font-weight:600;color:var(--muted)}
+.field,textarea.field,select.field{width:100%;margin-top:5px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 10px;font-size:12px;color:var(--ink)}
+textarea.field{resize:vertical;min-height:84px;font-weight:600;letter-spacing:.02em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sw{display:block;text-align:center;font-size:10px;font-weight:600;color:var(--muted)}
+.sw span{display:block;height:28px;border:1px solid var(--line);border-radius:5px;margin-bottom:8px;box-shadow:0 0 0 3px var(--panel) inset}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw{position:relative;cursor:pointer}
+.sw input:focus-visible+span{outline:2px solid var(--deep)}
+.hint{font-size:10px;color:var(--muted);margin:0}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+.fit{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px;font-size:11px;font-weight:600}
+.fit:hover{background:var(--bg)}
+.status{border-radius:8px;padding:10px 12px;font-size:11px;background:var(--soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--lime) 50%,transparent)}
+.status.bad{background:#fde8e6;color:#8a1d12;border-color:#f3b8b2}
+.go{width:100%;border:0;background:var(--lime);color:var(--limeink);font-weight:800;font-size:12px;padding:13px;border-radius:9px;display:flex;justify-content:center;gap:8px;align-items:center}
+.go:hover{filter:brightness(.96)}
+.side-foot{padding:12px 14px;border-top:1px solid var(--line)}
+
+/* preview */
+.view{position:relative;display:flex;flex-direction:column;min-width:0}
+.stage{position:relative;flex:1;min-height:420px;background:var(--view);touch-action:none;cursor:grab}
+.stage:active{cursor:grabbing}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chip{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.pv{top:12px;left:12px;font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.pv b{display:block;font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.mode{top:68px;left:12px;display:flex;gap:2px;padding:3px}
+.mode button,.cam button{border:0;background:transparent;padding:6px 10px;border-radius:7px;font-size:10px;font-weight:700}
+.mode button.on,.cam button.on{background:var(--deep);color:#fff}
+.cam{bottom:46px;left:12px;display:flex;gap:2px;padding:3px}
+.dl{top:12px;right:12px;border:0;background:var(--lime);color:var(--limeink);font-weight:800;font-size:11px;padding:9px 13px;border-radius:9px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.menu{top:56px;right:12px;padding:4px;display:flex;flex-direction:column;min-width:230px;z-index:5}
+.menu[hidden]{display:none}
+.menu button{border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:7px;display:flex;flex-direction:column;gap:1px}
+.menu button:hover,.menu button:focus-visible{background:var(--soft)}
+.menu b{font-size:12px}.menu small{font-size:10px;color:var(--muted)}
+.side[hidden]{display:none}
+.chk{display:flex;gap:8px;align-items:center;font-size:11px;font-weight:600;color:var(--ink)}
+.chk input{width:16px;height:16px;accent-color:var(--deep)}
+.edit{bottom:46px;right:12px;border:0;background:var(--deep);color:#fff;font-weight:700;font-size:11px;padding:10px 14px;border-radius:9px}
+.bar{display:flex;justify-content:space-between;gap:10px;padding:7px 14px;font-size:9px;color:var(--muted);border-top:1px solid var(--line);background:var(--panel)}
+.msg{padding:9px 14px;font-size:10px;color:var(--muted);border-top:1px solid var(--line);background:var(--bg2)}
+.info{padding:12px 14px;font-size:10px;color:var(--muted);border-top:1px solid var(--line)}
+.info b{display:block;color:var(--ink);font-size:11px;margin-bottom:3px}
+
+@media (max-width:820px){
+  .hero{padding:18px}
+  .hero .spec{text-align:left}
+  .tools{grid-template-columns:repeat(2,1fr)}
+  .work{grid-template-columns:1fr}
+  .side{border-right:0;border-bottom:1px solid var(--line)}
+  .side-body{max-height:none}
+  .stage{min-height:380px}
+  .top .seg{display:none}
+  .user .role{display:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  .go,.dl,.tool{transition:filter .15s,background .15s}
+}
+body.locked main{display:none}
+.login{display:none;align-items:center;justify-content:center;padding:32px 20px;min-height:calc(100vh - 64px)}
+body.locked .login{display:flex}
+.lcard{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px 24px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.lcard .brand{font-size:17px;margin-bottom:18px}
+.lcard h2{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}
+.lcard p{margin:0 0 18px;font-size:12px;color:var(--muted)}
+.lcard .go{margin-top:16px}
+.lerr{margin-top:12px;font-size:11px;color:#8a1d12;background:#fde8e6;border:1px solid #f3b8b2;border-radius:8px;padding:8px 10px}
+.lerr[hidden],.user[hidden],.loginbtn[hidden],.umenu[hidden],.role[hidden],.umenu button[hidden]{display:none}
+.loginbtn{border:0;background:var(--deep);color:#fff;font-weight:700;font-size:12px;padding:9px 16px;border-radius:10px}
+.who{position:relative}
+.user{position:relative;cursor:pointer}
+.role{font-size:9px;font-weight:800;letter-spacing:.06em;background:var(--lime);color:var(--limeink);padding:2px 6px;border-radius:5px}
+.umenu{position:absolute;top:calc(100% + 6px);right:0;min-width:180px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.1);z-index:20}
+.umenu button{width:100%;border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:7px;font-weight:600;font-size:12px}
+.umenu button:hover{background:var(--soft)}
+body.adminmode .hero,body.adminmode .tools,body.adminmode .plan,body.adminmode .work{display:none}
+.admin{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.admin[hidden]{display:none}
+.admin h2{margin:0 0 4px;font-size:18px}
+.utable{width:100%;border-collapse:collapse;margin:14px 0;font-size:12px}
+.utable th,.utable td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+.utable th{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.utable button{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:5px 10px;font-size:11px;font-weight:600}
+.addrow{display:grid;grid-template-columns:1fr 1fr 140px auto;gap:10px;align-items:end;margin-top:10px}
+@media (max-width:820px){.addrow{grid-template-columns:1fr}.user span.nm{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+input[type=range]{width:100%;margin:8px 0 4px;accent-color:var(--deep)}
+label.f b{color:var(--ink)}
+.segf{display:flex}
+.segf button{flex:1;padding:7px 4px}
+.row3 select.field{padding:7px 4px;font-size:10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 6h14l-4 12H3z"/></svg>
+    nametag<span style="font-weight:500">studio</span><span class="badge3d">3D</span>
+  </div>
+  <div class="seg" role="tablist">
+    <button class="on" id="navStudio">Studio</button>
+    <button id="navAdmin">Admin panel</button>
+  </div>
+  <div class="who">
+<button class="loginbtn" id="loginBtn" type="button">Log in</button>
+<div class="user" id="userChip" role="button" tabindex="0" aria-haspopup="true" hidden><div class="avatar" id="uAv">AB</div><span class="nm" id="uName"></span><span class="role" id="uRole" hidden>SUPER ADMIN</span>
+<div class="umenu" id="umenu" hidden><button id="studioBtn" type="button" hidden>Studio</button><button id="adminBtn" type="button" hidden>Admin panel</button><button id="logoutBtn" type="button">Sign out</button></div></div>
+</div>
+</header>
+<div class="login" id="login">
+<form class="lcard" id="lform" autocomplete="on">
+<div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 6h14l-4 12H3z"/></svg>nametag<span style="font-weight:500">studio</span><span class="badge3d">3D</span></div>
+<h2>Sign in</h2>
+<p>Log in to open the studio.</p>
+<label class="f" for="lu">Username<input class="field" id="lu" autocomplete="username" autocapitalize="characters" required></label>
+<div style="height:12px"></div>
+<label class="f" for="lp">Password<input class="field" id="lp" type="password" autocomplete="current-password" required></label>
+<div class="lerr" id="lerr" hidden></div>
+<button class="go" type="submit">Log in</button>
+</form>
+</div>
+
+<main>
+<section class="admin" id="adminView" hidden>
+<h2>Admin panel</h2>
+<p class="hint">Manage who can log in. Only super admins can see this page.</p>
+<div style="overflow-x:auto"><table class="utable"><thead><tr><th>Username</th><th>Role</th><th>Saved in</th><th></th></tr></thead><tbody id="utbody"></tbody></table></div>
+<h3 class="sec-title">Add user</h3>
+<div class="addrow">
+<label class="f">Username<input class="field" id="nu" autocapitalize="characters" autocomplete="off"></label>
+<label class="f">Password<input class="field" id="np" type="text" autocomplete="off"></label>
+<label class="f">Role<select class="field" id="nr"><option value="user">User</option><option value="super">Super admin</option></select></label>
+<button class="go" id="addUser" type="button" style="width:auto;padding:11px 18px">Add user</button>
+</div>
+<div class="status" id="astat" style="margin-top:14px">Users you add here are saved in this browser only.</div>
+<p class="hint" style="margin-top:12px">To make added users work on every device, click "Copy users as code" and send the result to Claude, who will add them to the app and redeploy.</p>
+<button class="fit" id="copyUsers" type="button" style="margin-top:10px;width:auto;padding:9px 14px">Copy users as code</button>
+</section>
+  <section class="hero">
+    <div>
+      <p class="kick">Studio / Production</p>
+      <h1>Nametag studio</h1>
+      <p>Create professional name plates, one name or a full batch.</p>
+    </div>
+    <div class="spec"><b>3D PRINT READY</b><span id="heroSpec">75 × 25 mm · Base 2 mm · Frame +1 mm</span></div>
+  </section>
+
+  <nav class="tools" aria-label="Tools">
+    <button class="tool on" data-tool="Nametag"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 6h14l-4 12H3z"/></svg></span><span><b>Nametag</b><small>Professional name plates</small></span></button>
+    <button class="tool" data-tool="Name keychain"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/></svg></span><span><b>Name keychain</b><small>Lettering, made personal</small></span></button>
+    <button class="tool" data-tool="Logo inserts"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 4l16 16"/></svg></span><span><b>Logo inserts</b><small>Separate print parts</small></span></button>
+    <button class="tool" data-tool="Clicker"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></span><span><b>Clicker</b><small>Letter-by-letter MX clickers</small></span></button>
+  <button class="tool" data-tool="Initial keychain"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 20V4h7a4 4 0 0 1 0 8H7"/><circle cx="17" cy="19" r="1.5"/></svg></span><span><b>Initial keychain</b><small>Big first letter, name cut out</small></span></button>
+  <button class="tool" data-tool="Namedesk"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18h16M6 18V7h3l3 6 3-6h3v11"/></svg></span><span><b>Namedesk</b><small>Block-letter desk names</small></span></button>
+</nav>
+  <div class="plan">Pro plan · All maker tools included</div>
+
+  <section class="work">
+    <aside class="side" id="sideNametag">
+      <div class="side-head">Design settings <span style="color:var(--muted)">⌃</span></div>
+      <div class="side-body">
+
+        <div>
+          <label class="f" for="names">Names (one per line)</label>
+          <textarea class="field" id="names" spellcheck="false">AFIQ
+AISHAH</textarea>
+        </div>
+<div>
+<label class="f" for="textH">Font size: <b id="textHv">7</b> mm</label>
+<input type="range" id="textH" min="3" max="20" step="0.5" value="7">
+<p class="hint">Text shrinks automatically if it is too wide for the plate.</p>
+</div>
+
+        <div class="grid2">
+          <label class="f">Width (mm)<input class="field" type="number" id="w" value="75" min="30" max="200"></label>
+          <label class="f">Height (mm)<input class="field" type="number" id="h" value="25" min="10" max="80"></label>
+          <label class="f">Base (mm)<input class="field" type="number" id="base" value="2" min="1" max="6" step="0.5"></label>
+          <label class="f">Frame height (mm)<input class="field" type="number" id="frameH" value="1" min="0" max="3" step="0.5"></label>
+          <label class="f">Frame width (mm)<input class="field" type="number" id="frameW" value="1" min="0.8" max="5" step="0.1"></label>
+          <label class="f" style="grid-column:1/-1;flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="mergeFrame" checked> Merge frame with base (print as one body)</label>
+                    <label class="f">Recess width (mm)<input class="field" type="number" id="recessW" value="23" min="0" max="80" step="1"></label>
+          <label class="f">Recess depth (mm)<input class="field" type="number" id="recessD" value="1" min="0" max="3" step="0.5"></label>
+        </div>
+
+        <div class="grid3">
+          <label class="sw"><input type="color" id="cBase" value="#111111"><span id="sBase"></span>Base</label>
+          <label class="sw"><input type="color" id="cFrame" value="#111111"><span id="sFrame"></span>Frame</label>
+          <label class="sw"><input type="color" id="cText" value="#ffffff"><span id="sText"></span>Text</label>
+        </div>
+
+        <div>
+          <label class="f" for="preset">Colour preset</label>
+          <select class="field" id="preset">
+            <option value="custom">Custom colours</option>
+            <option value="bw">Black &amp; white</option>
+            <option value="gold">Black &amp; gold</option>
+            <option value="navy">Navy &amp; cream</option>
+            <option value="forest">Forest &amp; lime</option>
+          </select>
+        </div>
+        <p class="hint">3MF and STEP keep component colours. Assign filaments in your slicer; STL does not retain colours.</p>
+        <hr>
+
+        <h3 class="sec-title"><i>▦</i> Print plate</h3>
+        <div class="grid2">
+          <label class="f">Columns<input class="field" type="number" id="cols" value="3" min="1" max="12"></label>
+          <label class="f">Spacing (mm)<input class="field" type="number" id="gap" value="3" min="0" max="20"></label>
+          <label class="f">Plate width (mm)<input class="field" type="number" id="pw" value="256" min="50" max="600"></label>
+          <label class="f">Plate depth (mm)<input class="field" type="number" id="pd" value="256" min="50" max="600"></label>
+        </div>
+        <button class="fit" id="fit" type="button">Fit columns to plate</button>
+        <div class="status" id="status"></div>
+        <p class="hint">Plate checks include a 5 mm margin on each side.</p>
+      </div>
+      <div class="side-foot"><button class="go" id="gen" type="button">Generate preview <span>↗</span></button></div>
+    </aside>
+    <aside class="side" id="sideKey" hidden>
+      <div class="side-head">Keychain settings <span style="color:var(--muted)">⌃</span></div>
+      <div class="side-body">
+        <div>
+          <label class="f" for="kNames">Names (one per line)</label>
+          <textarea class="field" id="kNames" spellcheck="false">Muhaimi</textarea>
+        </div>
+<div>
+<label class="f" for="kSize">Font size: <b id="kSizev">18</b> mm</label>
+<input type="range" id="kSize" min="6" max="60" step="1" value="18">
+<p class="hint">Text shrinks automatically if it is wider than Max width.</p>
+</div>
+        <div>
+          <label class="f" for="kFont">Lettering style</label>
+          <select class="field" id="kFont">
+            <option value="Pacifico|400">Pacifico (bold script)</option>
+            <option value="Lobster|400">Lobster (retro script)</option>
+            <option value="Dancing Script|700">Dancing Script</option>
+            <option value="Kaushan Script|400">Kaushan Script (brush)</option>
+            <option value="Yellowtail|400">Yellowtail (slim script)</option>
+            <option value="Plus Jakarta Sans|800">Plain bold</option>
+          </select>
+        </div>
+        <div class="grid2">
+                    <label class="f">Max width (mm)<input class="field" type="number" id="kMaxW" value="70" min="25" max="200"></label>
+          <label class="f">Outline (mm)<input class="field" type="number" id="kOffset" value="2.2" min="0.8" max="6" step="0.1"></label>
+          <label class="f">Base (mm)<input class="field" type="number" id="kBase" value="2" min="1" max="6" step="0.5"></label>
+          <label class="f">Text raise (mm)<input class="field" type="number" id="kRaise" value="1.2" min="0.4" max="4" step="0.1"></label>
+          <label class="f">Hole (mm)<input class="field" type="number" id="kHole" value="4" min="2" max="8" step="0.5"></label>
+        </div>
+        <div>
+          <label class="f" for="kTab">Hole position</label>
+          <select class="field" id="kTab">
+            <option value="tl">Top left</option>
+            <option value="tr">Top right</option>
+            <option value="l">Left</option>
+            <option value="r">Right</option>
+          </select>
+        </div>
+        <label class="chk"><input type="checkbox" id="kFill"> Fill gaps inside letters</label>
+        <div class="grid2">
+          <label class="sw"><input type="color" id="kcBase" value="#ee3d96"><span id="sKBase"></span>Outline base</label>
+          <label class="sw"><input type="color" id="kcText" value="#ffffff"><span id="sKText"></span>Text</label>
+        </div>
+        <div>
+          <label class="f" for="kPreset">Colour preset</label>
+          <select class="field" id="kPreset">
+            <option value="custom">Custom colours</option>
+            <option value="pink">Pink &amp; white</option>
+            <option value="blue">Blue &amp; white</option>
+            <option value="mint">Mint &amp; white</option>
+            <option value="purple">Purple &amp; white</option>
+            <option value="gold">Black &amp; gold</option>
+          </select>
+        </div>
+        <p class="hint">3MF and STEP keep the two colours as separate parts.</p>
+        <hr>
+        <h3 class="sec-title"><i>▦</i> Print plate</h3>
+        <div class="grid2">
+          <label class="f">Columns<input class="field" type="number" id="kCols" value="3" min="1" max="12"></label>
+          <label class="f">Spacing (mm)<input class="field" type="number" id="kGap" value="4" min="0" max="20"></label>
+          <label class="f">Plate width (mm)<input class="field" type="number" id="kPW" value="256" min="50" max="600"></label>
+          <label class="f">Plate depth (mm)<input class="field" type="number" id="kPD" value="256" min="50" max="600"></label>
+        </div>
+        <button class="fit" id="kFit" type="button">Fit columns to plate</button>
+        <div class="status" id="kStatus"></div>
+        <p class="hint">Plate checks include a 5 mm margin on each side.</p>
+      </div>
+      <div class="side-foot"><button class="go" id="kGen" type="button">Generate preview <span>↗</span></button></div>
+    </aside>
+
+
+    <aside class="side" id="sideClick" hidden>
+<div class="side-head">Name clicker <span style="color:var(--muted)">⌃</span></div>
+<div class="side-body">
+<div>
+<label class="f" for="ckNames">Text / name (one clicker per line)</label>
+<textarea class="field" id="ckNames" spellcheck="false">AFIQ</textarea>
+<p class="hint" style="margin-top:6px">One keycap segment is made for every letter. Spaces are skipped.</p>
+</div>
+<div>
+<label class="f">Base shape</label>
+<div class="seg segf" id="ckShape" style="margin-top:5px"><button class="on" data-v="rsq" type="button">Rounded square</button><button data-v="round" type="button">Round</button><button data-v="rect" type="button">Rectangular</button></div>
+</div>
+<div>
+<label class="f">Model variant</label>
+<div class="seg segf" id="ckVariant" style="margin-top:5px"><button class="on" data-v="standard" type="button">Standard</button><button data-v="slim" type="button">Slim</button></div>
+</div>
+<div>
+<label class="f">Label mode</label>
+<div class="seg segf" id="ckLabel" style="margin-top:5px"><button class="on" data-v="raised" type="button">Raised</button><button data-v="flush" type="button">Flush</button><button data-v="engraved" type="button">Engraved</button></div>
+</div>
+<div class="grid2">
+<label class="f">Symbol<select class="field" id="ckSymbol">
+<option value="none">None</option><option value="heart">Heart</option><option value="paw">Paw</option><option value="bolt">Bolt</option><option value="crown">Crown</option><option value="smiley">Smiley</option><option value="soccer">Soccer ball</option><option value="bicycle">Bicycle</option><option value="car">Car</option><option value="flower">Flower</option><option value="cross">Cross</option>
+</select></label>
+<label class="f">Symbol position<select class="field" id="ckSymPos"><option value="end">After the name</option><option value="start">Before the name</option></select></label>
+</div>
+<div>
+<label class="f" for="ckKey">Keychain option</label>
+<select class="field" id="ckKey"><option value="eyelet">Eyelet</option><option value="corner">Corner hole</option><option value="none">No keychain option</option></select>
+</div>
+<div>
+<label class="f" for="ckFont">Font (bold)</label>
+<select class="field" id="ckFont">
+<option>Liberation Sans</option><option>DejaVu Sans</option><option>Arial</option><option>Verdana</option><option>Comic Sans MS</option><option>Times New Roman</option><option>Courier New</option>
+</select>
+<p class="hint" style="margin-top:6px">Fonts come from your device, so a missing font falls back to a similar one.</p>
+</div>
+<div>
+<label class="f" for="ckLetter">Letter size: <b id="ckLetterv">10</b> mm</label>
+<input type="range" id="ckLetter" min="4" max="20" step="0.5" value="10">
+<p class="hint">Letters shrink automatically to fit the keycap.</p>
+</div>
+<div class="grid3 row3">
+<div><label class="sw"><input type="color" id="ckcBase" value="#111111"><span id="sCkBase"></span>Base</label><select class="field" id="ckpBase"></select></div>
+<div><label class="sw"><input type="color" id="ckcKey" value="#ffffff"><span id="sCkKey"></span>Keycaps</label><select class="field" id="ckpKey"></select></div>
+<div><label class="sw"><input type="color" id="ckcText" value="#111111"><span id="sCkText"></span>Text</label><select class="field" id="ckpText"></select></div>
+</div>
+<div>
+<label class="f" for="ckOut">Output mode</label>
+<select class="field" id="ckOut"><option value="separate">All parts separate</option><option value="assembly">Assembly preview</option><option value="base">Base only</option><option value="caps">Name keycaps only</option></select>
+</div>
+<div>
+<label class="f" for="ckOrient">Keycap printing orientation</label>
+<select class="field" id="ckOrient"><option value="up">Upright (letters facing up)</option><option value="down">Top face down</option></select>
+<p class="hint" style="margin-top:6px">Used in the two print layouts. Top face down prints the hollow keycaps without supports, but raised letters would then need them; use Flush or Engraved with it.</p>
+</div>
+<div class="grid2">
+<label class="f">Base height (mm)<input class="field" type="number" id="ckBaseH" value="8" min="4" max="14" step="0.5"></label>
+<label class="f">Switch hole (mm)<input class="field" type="number" id="ckSw" value="14.2" min="13.5" max="15" step="0.05"></label>
+<label class="f">Keycap height (mm)<input class="field" type="number" id="ckCapH" value="6" min="3" max="10" step="0.5"></label>
+<label class="f">Label depth (mm)<input class="field" type="number" id="ckLabelD" value="0.8" min="0.4" max="2" step="0.1"></label>
+<label class="f">Keychain hole (mm)<input class="field" type="number" id="ckHole" value="4" min="2" max="8" step="0.5"></label>
+</div>
+<p class="hint">Uses standard Cherry MX style switches (14 mm square hole, cross stem). Print one segment first to test the fit before printing a whole name.</p>
+<hr>
+<h3 class="sec-title"><i>▦</i> Print plate</h3>
+<div class="grid2">
+<label class="f">Columns<input class="field" type="number" id="ckCols" value="4" min="1" max="12"></label>
+<label class="f">Spacing (mm)<input class="field" type="number" id="ckSp" value="6" min="0" max="30"></label>
+<label class="f">Plate width (mm)<input class="field" type="number" id="ckPW" value="256" min="50" max="600"></label>
+<label class="f">Plate depth (mm)<input class="field" type="number" id="ckPD" value="256" min="50" max="600"></label>
+</div>
+<button class="fit" id="ckFit" type="button">Fit columns to plate</button>
+<div class="status" id="ckStatus"></div>
+<p class="hint">Plate checks include a 5 mm margin on each side.</p>
+</div>
+<div class="side-foot"><button class="go" id="ckGen" type="button">Generate preview <span>↗</span></button></div>
+</aside>
+<aside class="side" id="sideInit" hidden>
+<div class="side-head">Initial keychain <span style="color:var(--muted)">⌃</span></div>
+<div class="side-body">
+<div>
+<label class="f" for="ikNames">Name (one keychain per line)</label>
+<textarea class="field" id="ikNames" spellcheck="false">Zulfa</textarea>
+<p class="hint" style="margin-top:6px">The first letter becomes the big keychain. The whole name is cut through it.</p>
+</div>
+<div>
+<label class="f" for="ikSel">Editing name</label>
+<select class="field" id="ikSel"></select>
+<p class="hint" style="margin-top:6px">The letter, name and hole settings below apply to this name only.</p>
+<button class="fit" id="ikApplyAll" type="button" style="margin-top:8px">Apply these settings to all names</button>
+</div>
+<div>
+<label class="f" for="ikSize">Letter height: <b id="ikSizev">70</b> mm</label>
+<input type="range" id="ikSize" min="30" max="150" step="1" value="70">
+</div>
+<div>
+<label class="f" for="ikNameH">Name size: <b id="ikNameHv">6</b> mm</label>
+<input type="range" id="ikNameH" min="4" max="40" step="0.5" value="6">
+</div>
+<div>
+<label class="f">Name direction</label>
+<div class="seg segf" id="ikDir" style="margin-top:5px"><button class="on" data-v="horizontal" type="button">Horizontal</button><button data-v="vertical" type="button">Vertical</button></div>
+</div>
+<div>
+<label class="f" for="ikRot">Name rotation: <b id="ikRotv">0</b>°</label>
+<input type="range" id="ikRot" min="-180" max="180" step="1" value="0">
+</div>
+<div>
+<label class="f" for="ikX">Name left / right: <b id="ikXv">0</b>%</label>
+<input type="range" id="ikX" min="-50" max="50" step="1" value="0">
+</div>
+<div>
+<label class="f" for="ikY">Name up / down: <b id="ikYv">62</b>% from top</label>
+<input type="range" id="ikY" min="0" max="100" step="1" value="62">
+</div>
+<div class="grid2">
+<label class="f">Thickness (mm)<input class="field" type="number" id="ikThick" value="2" min="1" max="6" step="0.5"></label>
+<label class="f">Hole (mm)<input class="field" type="number" id="ikHole" value="3.5" min="2" max="8" step="0.5"></label>
+</div>
+<label class="chk"><input type="checkbox" id="ikUpper" checked> Uppercase letters</label>
+<label class="chk"><input type="checkbox" id="ikAuto" checked> Auto-place the name (switches off when you move X or Y)</label>
+<label class="chk"><input type="checkbox" id="ikFitName" checked> Shrink the name to fit the letter width</label>
+<div>
+<label class="f" for="ikFont">Letter font (the big first letter)</label>
+<select class="field" id="ikFont"><option value="Bodo Amat">Bodo Amat (upload below)</option><option value="Chewy">Chewy (chunky cartoon)</option><option value="Bangers">Bangers (comic)</option><option value="Luckiest Guy">Luckiest Guy (bold comic)</option><option value="Bowlby One">Bowlby One (heavy)</option><option value="Titan One">Titan One (round, fat)</option><option value="Lilita One">Lilita One (playful)</option><option value="Sigmar One">Sigmar One (blobby)</option><option value="Bubblegum Sans">Bubblegum Sans (bubbly)</option><option value="Boogaloo">Boogaloo (bouncy)</option><option value="Shrikhand">Shrikhand (fat italic)</option><option value="Fredoka">Fredoka (soft round)</option><option value="Permanent Marker">Permanent Marker (hand-drawn)</option><option value="Black Ops One">Black Ops One (stencil)</option><option value="Rammetto One">Rammetto One (retro fat)</option><option value="Paytone One">Paytone One (smooth bold)</option><option value="Londrina Solid">Londrina Solid (sketchy)</option></select>
+</div>
+<div>
+<label class="f" for="ikNFont">Name font (the name cut inside the letter)</label>
+<select class="field" id="ikNFont"></select>
+</div>
+<div>
+<label class="f" for="ikLS">Name letter spacing: <b id="ikLSv">0</b>%</label>
+<input type="range" id="ikLS" min="-20" max="150" step="1" value="0">
+<p class="hint" style="margin-top:4px">0 = normal. Higher spreads the letters of the name apart, negative pulls them closer.</p>
+</div>
+<div>
+<label class="f">Bodo Amat font file</label>
+<p class="hint" id="ikFontStat" style="margin:5px 0 8px"></p>
+<label class="fit" style="display:block;text-align:center;cursor:pointer">Upload Bodo Amat.ttf<input type="file" id="ikFontFile" accept=".ttf,.otf,.woff,.woff2" style="display:none"></label>
+<p class="hint" style="margin-top:6px">Bodo Amat is a free font by Khurasan (search it on dafont.com). Upload it once and this browser remembers it.</p>
+</div>
+<div>
+<label class="sw" style="display:block"><input type="color" id="ikcBase" value="#1f6feb"><span id="sIkBase"></span>Keychain colour</label>
+<select class="field" id="ikpBase" style="margin-top:0"></select>
+</div>
+<hr>
+<h3 class="sec-title"><i>▦</i> Print plate</h3>
+<div class="grid2">
+<label class="f">Columns<input class="field" type="number" id="ikCols" value="3" min="1" max="12"></label>
+<label class="f">Spacing (mm)<input class="field" type="number" id="ikSp" value="6" min="0" max="30"></label>
+<label class="f">Plate width (mm)<input class="field" type="number" id="ikPW" value="256" min="50" max="600"></label>
+<label class="f">Plate depth (mm)<input class="field" type="number" id="ikPD" value="256" min="50" max="600"></label>
+</div>
+<button class="fit" id="ikFit" type="button">Fit columns to plate</button>
+<div class="status" id="ikStatus"></div>
+<p class="hint">Plate checks include a 5 mm margin on each side.</p>
+</div>
+<div class="side-foot"><button class="go" id="ikGen" type="button">Generate preview <span>↗</span></button></div>
+</aside>
+<aside class="side" id="sideDesk" hidden>
+<div class="side-head">Namedesk <span style="color:var(--muted)">⌃</span></div>
+<div class="side-body">
+<div>
+<label class="f" for="dkNames">Name (one block per line)</label>
+<textarea class="field" id="dkNames" spellcheck="false">FARHANI</textarea>
+<p class="hint" style="margin-top:6px">Chunky block letters joined by a bar along the bottom, like the reference file.</p>
+</div>
+<div>
+<label class="f" for="dkTitle">Small title on top (optional)</label>
+<input class="field" id="dkTitle" value="Cikgu" spellcheck="false" autocomplete="off">
+<p class="hint" style="margin-top:6px">Script text raised on top of the first letters. Leave empty for none.</p>
+</div>
+<div>
+<label class="f" for="dkFont">Name font</label>
+<select class="field" id="dkFont"><option value="Bebas Neue|400">Bebas Neue (tall, condensed)</option><option value="Anton|400">Anton (heavy condensed)</option><option value="Oswald|700">Oswald Bold</option><option value="League Gothic|400">League Gothic</option><option value="Fjalla One|400">Fjalla One</option></select>
+</div>
+<label class="chk"><input type="checkbox" id="dkUpper" checked> Uppercase letters</label>
+<div>
+<label class="f" for="dkCap">Letter height: <b id="dkCapv">65</b> mm</label>
+<input type="range" id="dkCap" min="20" max="120" step="1" value="65">
+</div>
+<div class="grid2">
+<label class="f">Block height (mm)<input class="field" type="number" id="dkThick" value="22" min="5" max="60" step="1"></label>
+<label class="f">Letter gap (mm)<input class="field" type="number" id="dkSpc" value="2" min="0" max="15" step="0.5"></label>
+<label class="f">Max length (mm)<input class="field" type="number" id="dkMaxL" value="222" min="60" max="600" step="1"></label>
+<label class="f">Bottom bar (mm)<input class="field" type="number" id="dkBarT" value="7" min="0" max="20" step="0.5"></label>
+</div>
+<p class="hint">Names longer than Max length are squeezed sideways, so the letter height stays the same. Bar 0 removes the bar.</p>
+<hr>
+<h3 class="sec-title"><i>✎</i> Title</h3>
+<div>
+<label class="f" for="dkTFont">Title font</label>
+<select class="field" id="dkTFont"><option value="Allura|400">Allura (slim script)</option><option value="Great Vibes|400">Great Vibes</option><option value="Parisienne|400">Parisienne</option><option value="Mrs Saint Delafield|400">Mrs Saint Delafield (handwriting)</option><option value="Dancing Script|700">Dancing Script</option></select>
+</div>
+<div>
+<label class="f" for="dkTH">Title size: <b id="dkTHv">22</b> mm</label>
+<input type="range" id="dkTH" min="8" max="60" step="0.5" value="22">
+</div>
+<div>
+<label class="f" for="dkTX">Title left / right: <b id="dkTXv">9</b> mm</label>
+<input type="range" id="dkTX" min="-20" max="200" step="1" value="9">
+</div>
+<div>
+<label class="f" for="dkTY">Title up / down: <b id="dkTYv">67</b>% up the letter</label>
+<input type="range" id="dkTY" min="0" max="100" step="1" value="67">
+</div>
+<div class="grid2">
+<label class="f">Title raise (mm)<input class="field" type="number" id="dkTR" value="2" min="0.6" max="6" step="0.2"></label>
+<label class="f">Title bold (mm)<input class="field" type="number" id="dkTB" value="0.8" min="0" max="3" step="0.1"></label>
+</div>
+<label class="chk"><input type="checkbox" id="dkTrim"> Trim the title to the letters (no overhang)</label>
+<div class="grid2">
+<label class="sw"><input type="color" id="dkcBase" value="#e5509a"><span id="sDkBase"></span>Name colour</label>
+<label class="sw"><input type="color" id="dkcTitle" value="#8c8c8c"><span id="sDkTitle"></span>Title colour</label>
+</div>
+<p class="hint">3MF and STEP keep the name and the title as separate coloured parts. The bar is part of the name, so everything prints as one body.</p>
+<hr>
+<h3 class="sec-title"><i>▦</i> Print plate</h3>
+<div class="grid2">
+<label class="f">Columns<input class="field" type="number" id="dkCols" value="1" min="1" max="12"></label>
+<label class="f">Spacing (mm)<input class="field" type="number" id="dkGap" value="6" min="0" max="30"></label>
+<label class="f">Plate width (mm)<input class="field" type="number" id="dkPW" value="256" min="50" max="600"></label>
+<label class="f">Plate depth (mm)<input class="field" type="number" id="dkPD" value="256" min="50" max="600"></label>
+</div>
+<button class="fit" id="dkFit" type="button">Fit columns to plate</button>
+<div class="status" id="dkStatus"></div>
+<p class="hint">Plate checks include a 5 mm margin on each side.</p>
+</div>
+<div class="side-foot"><button class="go" id="dkGen" type="button">Generate preview <span>↗</span></button></div>
+</aside>
+<div class="view">
+      <div class="stage" id="stage">
+        <canvas id="cv"></canvas>
+        <div class="chip pv">3D preview<b id="count">2 items</b></div>
+        <div class="chip mode" id="mode"><button data-m="single">Single item</button><button class="on" data-m="all">All items</button></div>
+        <button class="chip dl" id="dl" type="button" aria-haspopup="true" aria-expanded="false">↓ Download</button>
+        <div class="chip menu" id="dlmenu" hidden>
+          <button data-x="3mf"><b>3MF</b><small>Coloured parts. Best for multi-colour slicers</small></button>
+          <button data-x="step"><b>STEP</b><small>CAD solids with component colours</small></button>
+          <button data-x="stl"><b>STL</b><small>Single mesh, no colours</small></button>
+        </div>
+        <div class="chip cam" id="cam"><button data-v="3d">3D</button><button data-v="top" class="on">Top</button><button data-v="reset" title="Reset view">↺</button></div>
+        <button class="chip edit" id="edit" type="button">✎ Edit</button>
+      </div>
+      <div class="bar"><span>Drag to rotate · Scroll to zoom</span><span id="dims">153.0 × 25.0 × 3.5 mm</span></div>
+      <div class="msg" id="msg">Preview ready. Exports use your current settings.</div>
+      <div class="info" id="info"></div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const num=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)?v:d};
+
+/* ---------- state ---------- */
+let viewMode="all", camMode="top", tool="nametag";
+let built=null; // {items:[{pos,parts}], plateW, plateD, itemW, itemH, totalH}
+
+/* ---------- three setup ---------- */
+const cv=$("cv"), stage=$("stage");
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(35,1,1,3000);
+camera.up.set(0,0,1);
+scene.add(new THREE.HemisphereLight(0xffffff,0x6b7f7c,.85));
+const dir=new THREE.DirectionalLight(0xffffff,.8); dir.position.set(-120,-200,300); scene.add(dir);
+const root=new THREE.Group(); scene.add(root);
+const bed=new THREE.Group(); scene.add(bed);
+
+const orbit={theta:-0.9,phi:0.0,dist:500,target:new THREE.Vector3(0,0,0)};
+function setCam(){
+  const p=Math.max(0.0001,Math.min(Math.PI/2-0.0001,orbit.phi));
+  const x=orbit.dist*Math.cos(p)*Math.sin(orbit.theta);
+  const y=-orbit.dist*Math.cos(p)*Math.cos(orbit.theta);
+  const z=orbit.dist*Math.sin(p);
+  camera.position.set(orbit.target.x+x,orbit.target.y+y,orbit.target.z+z);
+  camera.lookAt(orbit.target);
+}
+function render(){ setCam(); renderer.render(scene,camera); }
+function resize(){
+  const r=stage.getBoundingClientRect();
+  renderer.setSize(r.width,r.height,false);
+  camera.aspect=r.width/Math.max(1,r.height);
+  camera.updateProjectionMatrix();
+  render();
+}
+new ResizeObserver(resize).observe(stage);
+
+function frame(){
+  if(!built) return;
+  const rp=0;
+  const spanW=built.single?built.itemW+rp:built.plateW, spanD=built.single?built.itemH+rp:built.plateD;
+  const span=Math.max(spanW,spanD*(camera.aspect<1?1:1));
+  const fov=camera.fov*Math.PI/180;
+  const needV=(spanD/2)/Math.tan(fov/2);
+  const needH=(spanW/2)/(Math.tan(fov/2)*camera.aspect);
+  orbit.dist=Math.max(needV,needH)*1.12;
+  orbit.target.set(0,0,0);
+}
+function setCamMode(m){
+  camMode=m;
+  if(m==="top"){orbit.theta=0;orbit.phi=Math.PI/2;}
+  else{orbit.theta=-0.7;orbit.phi=0.62;}
+  frame(); render();
+  document.querySelectorAll("#cam button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===m));
+}
+
+/* drag / pinch / wheel */
+const pts=new Map(); let pinch=0;
+stage.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2)pinch=pd();});
+function pd(){const a=[...pts.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);}
+stage.addEventListener("pointermove",e=>{
+  if(!pts.has(e.pointerId))return;
+  const o=pts.get(e.pointerId);
+  if(pts.size===1){
+    orbit.theta-= (e.clientX-o[0])*0.008;
+    orbit.phi+= (e.clientY-o[1])*0.008;
+    if(camMode==="top"){camMode="3d";document.querySelectorAll("#cam button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v==="3d"));}
+  }
+  pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){const d=pd();if(pinch)orbit.dist=Math.max(30,Math.min(1800,orbit.dist*pinch/d));pinch=d;}
+  render();
+});
+const up=e=>{pts.delete(e.pointerId);pinch=0;};
+stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up);
+stage.addEventListener("wheel",e=>{e.preventDefault();orbit.dist=Math.max(30,Math.min(1800,orbit.dist*(1+Math.sign(e.deltaY)*0.08)));render();},{passive:false});
+
+/* ---------- geometry (triangle soup in mm, Z up) ---------- */
+function box(a,x0,y0,z0,x1,y1,z1){
+  (a.b||(a.b=[])).push([x0,y0,z0,x1,y1,z1]);
+  const v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+  const f=[[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]];
+  for(const t of f)for(const i of t)a.push(v[i][0],v[i][1],v[i][2]);
+}
+const cvs=document.createElement("canvas"), ctx=cvs.getContext("2d",{willReadFrequently:true});
+const PX=20; // px per mm for text raster (high so diagonals look smooth)
+function textBoxes(arr,name,w,h,margin,maxTextH,z0,z1,cxmm,regW){
+  const W=Math.round(w*PX),H=Math.round(h*PX);
+  cvs.width=W;cvs.height=H;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle="#000";ctx.textAlign="center";ctx.textBaseline="alphabetic";
+  const availW=(regW-3)*PX, availH=Math.min(maxTextH,h-2*margin)*PX;
+  const fam='"Arial Narrow","Helvetica Neue",Arial,sans-serif';
+  // cap-height ≈ 0.72em → size so capitals reach maxTextH
+  let size=availH/0.72;
+  ctx.font=`800 ${size}px ${fam}`;
+  const mw=ctx.measureText(name).width;
+  if(mw>availW){size*=availW/mw;ctx.font=`800 ${size}px ${fam}`;}
+  const cap=size*0.72;
+  ctx.fillText(name,W/2+cxmm*PX,H/2+cap/2);
+  const d=ctx.getImageData(0,0,W,H).data,tmask=new Uint8Array(W*H);
+  for(let i=0;i<W*H;i++)tmask[i]=d[i*4+3]>110?1:0;
+  maskToBoxes(arr,tmask,W,H,-w/2,h/2,PX,z0,z1);
+  return cap/PX; // actual text height mm
+}
+
+function build(){
+  const names=$("names").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  const w=num("w",75),h=num("h",25),base=num("base",2),fH=num("frameH",1),fW=num("frameW",1),tH=num("textH",7);
+  const rw=Math.max(0,Math.min(num("recessW",23),w-2*fW-15)),rd=rw>0?Math.max(0,Math.min(num("recessD",1),base-0.4)):0;
+  const cols=Math.max(1,Math.round(num("cols",3))),gap=Math.max(0,num("gap",3));
+  const pw=num("pw",256),pdp=num("pd",256);
+  const merge=!!$("mergeFrame")&&$("mergeFrame").checked;
+  const rows=Math.ceil(names.length/cols)||1;
+  const usedCols=Math.min(cols,names.length||1);
+  const totalW=usedCols*w+(usedCols-1)*gap, totalD=rows*h+(rows-1)*gap;
+  const items=[];
+  let realTH=tH;
+  names.forEach((n,i)=>{
+    const c=i%cols,r=Math.floor(i/cols);
+    const px=-totalW/2+w/2+c*(w+gap), py=totalD/2-h/2-r*(h+gap);
+    const bA=[],fA=[],tA=[];
+    const sx=-w/2+fW+rw; // x where the raised text plate starts
+    if(rw>0&&rd>0){
+      const lo=base-rd;
+      box(bA,-w/2,-h/2,0,sx,h/2,lo);                       // thin recess floor (incl. walls)
+      box(bA,-w/2,h/2-fW,lo,sx,h/2,base);                    // back wall under frame
+      box(bA,-w/2,-h/2,lo,sx,-h/2+fW,base);                  // front wall under frame
+      box(bA,-w/2,-h/2+fW,lo,-w/2+fW,h/2-fW,base);           // left wall under frame
+      box(bA,sx,-h/2,0,w/2,h/2,base);                        // full-thickness text plate
+    }else box(bA,-w/2,-h/2,0,w/2,h/2,base);
+    if(fH>0){
+      // merged: frame goes into the base mesh and sinks 0.4mm into it so slicers fuse it into one solid
+      const T=merge?bA:fA,zb=merge?base-Math.min(0.4,base/2):base;
+      box(T,-w/2,-h/2,zb,w/2,-h/2+fW,base+fH);
+      box(T,-w/2,h/2-fW,zb,w/2,h/2,base+fH);
+      box(T,-w/2,-h/2+fW,zb,-w/2+fW,h/2-fW,base+fH);
+      box(T,w/2-fW,-h/2+fW,zb,w/2,h/2-fW,base+fH);
+    }
+    realTH=textBoxes(tA,n,w,h,fW+1.5,tH,base,base+Math.max(fH,0.6),(sx+(w/2-fW))/2,(w/2-fW)-sx);
+    items.push({pos:[px,py],name:n,base:bA,frame:fA,text:tA});
+  });
+  built={items,plateW:pw,plateD:pdp,itemW:w,itemH:h,totalW,totalD,rows,usedCols,names,fW,base,fH,tH:realTH,reqTH:tH,gap,cols,single:viewMode==="single"};
+  return built;
+}
+
+function mesh(arr,color,dx,dy){
+  const g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(arr),3));
+  g.computeVertexNormals();
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:.55,metalness:.05}));
+  m.position.set(dx,dy,0);
+  return m;
+}
+function clear(g){while(g.children.length){const c=g.children.pop();c.geometry&&c.geometry.dispose();c.material&&c.material.dispose();}}
+
+function drawScene(){
+  clear(root);clear(bed);
+  const [cB,cF,cT]=curCols();
+  const list=viewMode==="single"?built.items.slice(0,1):built.items;
+  list.forEach(it=>{
+    const [x,y]=viewMode==="single"?[0,0]:it.pos;
+    root.add(mesh(it.base,cB,x,y));
+    if(it.frame.length)root.add(mesh(it.frame,cF,x,y));
+    if(it.text.length)root.add(mesh(it.text,cT,x,y));
+  });
+  // plate
+  const pw=built.plateW,pdp=built.plateD;
+  const th=getComputedStyle(document.documentElement);
+  const plane=new THREE.Mesh(new THREE.PlaneGeometry(pw,pdp),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false}));
+  plane.position.z=-0.05;bed.add(plane);
+  const grid=new THREE.GridHelper(Math.max(pw,pdp),Math.round(Math.max(pw,pdp)/10),0x8aa5a1,0xb9cbc8);
+  grid.rotation.x=Math.PI/2;grid.position.z=-0.02;
+  grid.material.transparent=true;grid.material.opacity=.45;bed.add(grid);
+  const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(pw,pdp)),new THREE.LineBasicMaterial({color:0x2e6b63}));
+  bed.add(e);
+  bed.visible=viewMode==="all";
+  built.single=viewMode==="single";
+  frame();render();
+}
+
+/* ---------- ui text ---------- */
+function updateUI(){
+  const b=built, n=b.items.length;
+  $("count").textContent=n+(n===1?" item":" items");
+  $("heroSpec").textContent=`${fmt(b.itemW)} × ${fmt(b.itemH)} mm · Base ${fmt(b.base)} mm · Frame +${fmt(b.fH)} mm`;
+  const totH=b.base+Math.max(b.fH,0.6);
+  const bw=b.totalW,bd=b.totalD;
+  $("dims").textContent=`${bw.toFixed(1)} × ${bd.toFixed(1)} × ${totH.toFixed(1)} mm`;
+  const m=5, fitsW=bw+2*m<=b.plateW, fitsD=bd+2*m<=b.plateD;
+  const st=$("status");
+  if(!n){st.className="status bad";st.textContent="Add at least one name to build a preview.";}
+  else if(fitsW&&fitsD){st.className="status";st.textContent=`${n} unit · ${b.usedCols} column${b.usedCols>1?"s":""} × ${b.rows} row${b.rows>1?"s":""} · ${bw.toFixed(1)} × ${bd.toFixed(1)} mm. Fits the plate with a 5 mm margin`;}
+  else{st.className="status bad";st.textContent=`${bw.toFixed(1)} × ${bd.toFixed(1)} mm does not fit a ${b.plateW} × ${b.plateD} mm plate with a 5 mm margin. Reduce columns or spacing, or enlarge the plate.`;}
+  const th=b.tH.toFixed(2);
+  $("info").innerHTML=`<b>${n} unit · ${b.usedCols} column${b.usedCols>1?"s":""} × ${b.rows} row${b.rows>1?"s":""} · Spacing ${fmt(b.gap)} mm</b>Text height ${th} mm${b.tH<b.reqTH-0.05?" (reduced to fit the width)":""}. ${fitsW&&fitsD?"The layout fits the plate with a 5 mm margin.":"The layout is too large for the plate."}`;
+  ["Base","Frame","Text"].forEach(k=>$("s"+k).style.background=$("c"+k).value);
+}
+const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
+
+function refresh(msg){
+  build();updateUI();drawScene();
+  if(msg)$("msg").textContent=msg;
+}
+
+/* ---------- STL export ---------- */
+function exportSTL(){
+  let tris=0;
+  built.items.forEach(it=>{tris+=(it.base.length+it.frame.length+it.text.length)/9;});
+  const buf=new ArrayBuffer(84+tris*50), dv=new DataView(buf);
+  const hdr="Nametag studio 3D";for(let i=0;i<hdr.length;i++)dv.setUint8(i,hdr.charCodeAt(i));
+  dv.setUint32(80,tris,true);
+  let o=84;
+  built.items.forEach(it=>{
+    const [ox,oy]=it.pos;
+    [it.base,it.frame,it.text].forEach(a=>{
+      for(let i=0;i<a.length;i+=9){
+        const p=[0,1,2].map(k=>[a[i+k*3]+ox,a[i+k*3+1]+oy,a[i+k*3+2]]);
+        const u=[p[1][0]-p[0][0],p[1][1]-p[0][1],p[1][2]-p[0][2]],v=[p[2][0]-p[0][0],p[2][1]-p[0][1],p[2][2]-p[0][2]];
+        let nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];
+        const l=Math.hypot(nx,ny,nz)||1;
+        dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;
+        p.forEach(q=>{dv.setFloat32(o,q[0],true);dv.setFloat32(o+4,q[1],true);dv.setFloat32(o+8,q[2],true);o+=12;});
+        dv.setUint16(o,0,true);o+=2;
+      }
+    });
+  });
+  saveBlob(new Blob([buf],{type:"model/stl"}),FN()+".stl");
+  return `Exported ${FN()}.stl · ${built.items.length} item${built.items.length>1?"s":""}, ${tris.toLocaleString()} triangles. STL has no colours.`;
+}
+
+
+/* ---------- shared download helper ---------- */
+function saveBlob(blob,name){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const PART_NAMES=["Base","Frame","Text"];
+const PNAMES=()=>built&&built.kind==="clicker"?["Base","Keycaps","Text"]:built&&built.kind==="desk"?["Name","Bar","Title"]:PART_NAMES;
+function partsOf(it){return [it.base,it.frame,it.text];}
+
+/* ---------- 3MF (zip + XML, one coloured object per part) ---------- */
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],central=[];let off=0;
+  files.forEach(f=>{
+    const nm=enc.encode(f.name),data=enc.encode(f.text),crc=crc32(data);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);
+    lh.setUint16(10,0,true);lh.setUint16(12,33,true);lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);
+    lh.setUint32(22,data.length,true);lh.setUint16(26,nm.length,true);lh.setUint16(28,0,true);
+    parts.push(lh.buffer,nm,data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);
+    ch.setUint16(10,0,true);ch.setUint16(12,0,true);ch.setUint16(14,33,true);ch.setUint32(16,crc,true);
+    ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,nm.length,true);
+    ch.setUint32(42,off,true);
+    central.push(ch.buffer,nm);
+    off+=30+nm.length+data.length;
+  });
+  let cs=0;central.forEach(b=>cs+=b.byteLength);
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);
+  e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...central,e.buffer],{type:"model/3mf"});
+}
+function export3MF(){
+  const cols=curCols();
+  const mats='<basematerials id="1">'+cols.map((c,i)=>`<base name="${PNAMES()[i]}" displaycolor="${c.toUpperCase()}FF"/>`).join("")+'</basematerials>';
+  let objs="",items="",oid=2,nTri=0;
+  built.items.forEach(it=>{
+    partsOf(it).forEach((a,pi)=>{
+      if(!a.length)return;
+      const vm=new Map(),vs=[],ts=[];
+      const idx=(x,y,z)=>{const k=x+","+y+","+z;let i=vm.get(k);if(i===undefined){i=vs.length;vm.set(k,i);vs.push(`<vertex x="${x}" y="${y}" z="${z}"/>`);}return i;};
+      for(let i=0;i<a.length;i+=9){
+        const v=[0,1,2].map(k=>idx((a[i+k*3]+it.pos[0]).toFixed(4),(a[i+k*3+1]+it.pos[1]).toFixed(4),a[i+k*3+2].toFixed(4)));
+        ts.push(`<triangle v1="${v[0]}" v2="${v[1]}" v3="${v[2]}"/>`);
+      }
+      nTri+=ts.length;
+      objs+=`<object id="${oid}" name="${esc(it.name)} - ${PNAMES()[pi]}" type="model" pid="1" pindex="${pi}"><mesh><vertices>${vs.join("")}</vertices><triangles>${ts.join("")}</triangles></mesh></object>`;
+      items+=`<item objectid="${oid}"/>`;oid++;
+    });
+  });
+  const model=`<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Title">Nametags</metadata><metadata name="Application">Nametag studio 3D</metadata><resources>${mats}${objs}</resources><build>${items}</build></model>`;
+  const ct='<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';
+  const rels='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
+  saveBlob(makeZip([{name:"[Content_Types].xml",text:ct},{name:"_rels/.rels",text:rels},{name:"3D/3dmodel.model",text:model}]),FN()+".3mf");
+  return `Exported ${FN()}.3mf · ${built.items.length} item${built.items.length>1?"s":""}, base/frame/text as separate coloured parts.`;
+}
+
+/* ---------- STEP (AP214 faceted B-rep, coloured per component) ---------- */
+function exportSTEP(){
+  const L=[];let n=0;
+  const add=t=>{L.push(`#${++n}=${t};`);return n;};
+  const f=v=>(+v).toFixed(4);
+  const appc=add("APPLICATION_CONTEXT('core data for automotive_design')");
+  add(`APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,#${appc})`);
+  const pc=add(`PRODUCT_CONTEXT('',#${appc},'mechanical')`);
+  const pr=add(`PRODUCT('NAMETAGS','Nametags','',(#${pc}))`);
+  const pf=add(`PRODUCT_DEFINITION_FORMATION('','',#${pr})`);
+  const pdc=add(`PRODUCT_DEFINITION_CONTEXT('part definition',#${appc},'design')`);
+  const pd=add(`PRODUCT_DEFINITION('design','',#${pf},#${pdc})`);
+  const pds=add(`PRODUCT_DEFINITION_SHAPE('','',#${pd})`);
+  const lu=add("(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT(.MILLI.,.METRE.))");
+  const au=add("(NAMED_UNIT(*)PLANE_ANGLE_UNIT()SI_UNIT($,.RADIAN.))");
+  const su=add("(NAMED_UNIT(*)SI_UNIT($,.STERADIAN.)SOLID_ANGLE_UNIT())");
+  const um=add(`UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(0.001),#${lu},'distance_accuracy_value','')`);
+  const ctx=add(`(GEOMETRIC_REPRESENTATION_CONTEXT(3)GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((#${um}))GLOBAL_UNIT_ASSIGNED_CONTEXT((#${lu},#${au},#${su}))REPRESENTATION_CONTEXT('ctx','3D'))`);
+  const o0=add("CARTESIAN_POINT('',(0.,0.,0.))"),dz=add("DIRECTION('',(0.,0.,1.))"),dx=add("DIRECTION('',(1.,0.,0.))");
+  const axis=add(`AXIS2_PLACEMENT_3D('',#${o0},#${dz},#${dx})`);
+  const cols=curCols();
+  const sty=cols.map(c=>{
+    const r=(parseInt(c.slice(1,3),16)/255).toFixed(4),g=(parseInt(c.slice(3,5),16)/255).toFixed(4),b=(parseInt(c.slice(5,7),16)/255).toFixed(4);
+    const cc=add(`COLOUR_RGB('',${r},${g},${b})`);
+    const fc=add(`FILL_AREA_STYLE_COLOUR('',#${cc})`);
+    const fa=add(`FILL_AREA_STYLE('',(#${fc}))`);
+    const sf=add(`SURFACE_STYLE_FILL_AREA(#${fa})`);
+    const ss=add(`SURFACE_SIDE_STYLE('',(#${sf}))`);
+    const sg=add(`SURFACE_STYLE_USAGE(.BOTH.,#${ss})`);
+    return add(`PRESENTATION_STYLE_ASSIGNMENT((#${sg}))`);
+  });
+  const breps=[],styled=[];
+  built.items.forEach(it=>{
+    partsOf(it).forEach((a,pi)=>{
+      if(!a||!a.length)return;
+      const pm=new Map(),vP=[],vV=[],em=new Map(),faces=[];
+      const key=(x,y,z)=>x+","+y+","+z;
+      const vert=(x,y,z)=>{const k=key(x,y,z);let i=pm.get(k);if(i===undefined){i=vP.length;pm.set(k,i);const c=add(`CARTESIAN_POINT('',(${x},${y},${z}))`);vP.push([+x,+y,+z]);vV.push(add(`VERTEX_POINT('',#${c})`));}return i;};
+      const sub=(p,q)=>[q[0]-p[0],q[1]-p[1],q[2]-p[2]];
+      const cr=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+      const len=u=>Math.hypot(u[0],u[1],u[2]);
+      /* one EDGE_CURVE per undirected edge, shared by both faces */
+      const edge=(i,j)=>{
+        const lo=Math.min(i,j),hi=Math.max(i,j),k=lo+"_"+hi;let e=em.get(k);
+        if(!e){
+          const d=sub(vP[lo],vP[hi]),l=len(d)||1;
+          const dir=add(`DIRECTION('',(${(d[0]/l).toFixed(6)},${(d[1]/l).toFixed(6)},${(d[2]/l).toFixed(6)}))`);
+          const vec=add(`VECTOR('',#${dir},${l.toFixed(6)})`);
+          const org=add(`CARTESIAN_POINT('',(${vP[lo][0]},${vP[lo][1]},${vP[lo][2]}))`);
+          const ln=add(`LINE('',#${org},#${vec})`);
+          e={id:add(`EDGE_CURVE('',#${vV[lo]},#${vV[hi]},#${ln},.T.)`),lo};
+          em.set(k,e);
+        }
+        return add(`ORIENTED_EDGE('',*,*,#${e.id},${e.lo===i?".T.":".F."})`);
+      };
+      for(let i=0;i<a.length;i+=9){
+        const v=[0,1,2].map(k=>vert(f(a[i+k*3]+it.pos[0]),f(a[i+k*3+1]+it.pos[1]),f(a[i+k*3+2])));
+        if(v[0]===v[1]||v[1]===v[2]||v[0]===v[2])continue;
+        const n=cr(sub(vP[v[0]],vP[v[1]]),sub(vP[v[0]],vP[v[2]]));
+        const nl=len(n);if(nl<1e-9)continue;
+        /* outward normal of CCW triangle = (p1-p0)x(p2-p0) */
+        const N=cr(sub(vP[v[0]],vP[v[1]]),sub(vP[v[0]],vP[v[2]])).map(c=>-c/nl);
+        const ref=Math.abs(N[0])<0.9?[1,0,0]:[0,1,0];
+        const rx=cr(N,ref),rl=len(rx),R=rx.map(c=>c/rl);
+        const o=add(`CARTESIAN_POINT('',(${vP[v[0]][0]},${vP[v[0]][1]},${vP[v[0]][2]}))`);
+        const dn=add(`DIRECTION('',(${N.map(c=>c.toFixed(6)).join(",")}))`);
+        const dr=add(`DIRECTION('',(${R.map(c=>c.toFixed(6)).join(",")}))`);
+        const ax=add(`AXIS2_PLACEMENT_3D('',#${o},#${dn},#${dr})`);
+        const pl=add(`PLANE('',#${ax})`);
+        const oe=[edge(v[0],v[1]),edge(v[1],v[2]),edge(v[2],v[0])];
+        const lp=add(`EDGE_LOOP('',(${oe.map(x=>"#"+x).join(",")}))`);
+        const fb=add(`FACE_OUTER_BOUND('',#${lp},.T.)`);
+        faces.push("#"+add(`ADVANCED_FACE('',(#${fb}),#${pl},.T.)`));
+      }
+      if(!faces.length)return;
+      const sh=add(`CLOSED_SHELL('',(${faces.join(",")}))`);
+      const br=add(`MANIFOLD_SOLID_BREP('${esc(it.name)} - ${PNAMES()[pi]}',#${sh})`);
+      breps.push(br);styled.push(add(`STYLED_ITEM('',(#${sty[pi]}),#${br})`));
+    });
+  });
+  if(!breps.length){$("msg").textContent="Nothing to export.";return null;}
+  const sr=add(`ADVANCED_BREP_SHAPE_REPRESENTATION('',(#${axis},${breps.map(b=>"#"+b).join(",")}),#${ctx})`);
+  add(`SHAPE_DEFINITION_REPRESENTATION(#${pds},#${sr})`);
+  add(`MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',(${styled.map(b=>"#"+b).join(",")}),#${ctx})`);
+  const txt=`ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('Nametag studio 3D'),'2;1');\nFILE_NAME('${FN()}.step','${new Date().toISOString()}',(''),(''),'Nametag studio','Nametag studio 3D','');\nFILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 1 1 1 }'));\nENDSEC;\nDATA;\n${L.join("\n")}\nENDSEC;\nEND-ISO-10303-21;\n`;
+  saveBlob(new Blob([txt],{type:"model/step"}),FN()+".step");
+  return `Exported ${FN()}.step · ${breps.length} smooth solid${breps.length>1?"s":""} (same shape as 3MF), colours kept per part.`;
+}
+
+function doExport(kind){
+  if(!built||!built.items.length){$("msg").textContent="Add at least one name before downloading.";return;}
+  let m;
+  if(kind==="stl")m=exportSTL();else if(kind==="3mf")m=export3MF();else m=exportSTEP();
+  if(m)$("msg").textContent=m;
+}
+
+/* ---------- events ---------- */
+const presets={bw:["#111111","#ffffff","#ffffff"],gold:["#141414","#d9b45a","#d9b45a"],navy:["#16264a","#f1e7cf","#f1e7cf"],forest:["#1b3a37","#d5f45c","#d5f45c"]};
+$("preset").addEventListener("change",e=>{
+  const p=presets[e.target.value];if(!p)return;
+  $("cBase").value=p[0];$("cFrame").value=p[1];$("cText").value=p[2];refresh("Colours updated.");
+});
+["cBase","cFrame","cText"].forEach(id=>$(id).addEventListener("input",()=>{$("preset").value="custom";updateUI();drawScene();}));
+["names","mergeFrame","w","h","base","frameH","frameW","textH","recessW","recessD","cols","gap","pw","pd"].forEach(id=>{
+  let t;$(id).addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>refresh("Preview updated."),250);});
+});
+$("gen").addEventListener("click",()=>refresh("Preview ready. Exports use your current settings."));
+$("fit").addEventListener("click",()=>{
+  const w=num("w",75),gap=num("gap",3),pw=num("pw",256);
+  const c=Math.max(1,Math.floor((pw-10+gap)/(w+gap)));
+  $("cols").value=c;refresh(`Columns set to ${c} to fit the plate.`);
+});
+const menu=$("dlmenu");
+function toggleMenu(open){menu.hidden=!open;$("dl").setAttribute("aria-expanded",String(open));}
+$("dl").addEventListener("click",e=>{e.stopPropagation();toggleMenu(menu.hidden);});
+menu.addEventListener("click",e=>{const b=e.target.closest("button[data-x]");if(!b)return;toggleMenu(false);doExport(b.dataset.x);});
+document.addEventListener("click",e=>{if(!menu.hidden&&!menu.contains(e.target))toggleMenu(false);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleMenu(false);});
+$("edit").addEventListener("click",()=>{const e=$({nametag:"names",keychain:"kNames",clicker:"ckNames",initial:"ikNames",desk:"dkNames"}[tool]);e.focus();e.scrollIntoView({behavior:"smooth",block:"center"});});
+$("mode").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-m]");if(!b)return;
+  viewMode=b.dataset.m;
+  document.querySelectorAll("#mode button").forEach(x=>x.classList.toggle("on",x===b));
+  drawScene();
+});
+$("cam").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-v]");if(!b)return;
+  setCamMode(b.dataset.v==="reset"?"top":b.dataset.v);
+});
+document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{
+  const t=b.dataset.tool;
+  if(t==="Nametag")setTool("nametag");
+  else if(t==="Name keychain")setTool("keychain");
+else if(t==="Clicker")setTool("clicker");
+else if(t==="Initial keychain")setTool("initial");
+else if(t==="Namedesk")setTool("desk");
+  else $("msg").textContent=`${t} isn't built in this version yet.`;
+}));
+$("navAdmin").addEventListener("click",showAdmin);
+$("navStudio").addEventListener("click",()=>{showStudio();resize();});
+
+
+/* ---------- keychain ---------- */
+const FN=()=>built&&built.kind==="keychain"?"keychains":built&&built.kind==="clicker"?"clickers":built&&built.kind==="initial"?"initial-keychains":built&&built.kind==="desk"?"namedesks":"nametags";
+function curCols(){
+  if(tool==="initial")return [$("ikcBase").value,$("ikcBase").value,$("ikcBase").value];
+if(tool==="desk")return [$("dkcBase").value,$("dkcBase").value,$("dkcTitle").value];
+if(tool==="clicker")return [$("ckcBase").value,$("ckcKey").value,$("ckcText").value];
+return tool==="keychain"?[$("kcBase").value,$("kcBase").value,$("kcText").value]:[$("cBase").value,$("cFrame").value,$("cText").value];
+}
+const KPX=8;
+function boxRec(a,x0,y0,z0,x1,y1,z1){(a.b||(a.b=[])).push([x0,y0,z0,x1,y1,z1]);}
+const PF=[[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]];
+function prism(a,v){
+for(const t of PF){
+const p0=v[t[0]],p1=v[t[1]],p2=v[t[2]];
+const ux=p1[0]-p0[0],uy=p1[1]-p0[1],uz=p1[2]-p0[2],vx=p2[0]-p0[0],vy=p2[1]-p0[1],vz=p2[2]-p0[2];
+const cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;
+if(cx*cx+cy*cy+cz*cz<1e-14)continue;
+a.push(p0[0],p0[1],p0[2],p1[0],p1[1],p1[2],p2[0],p2[1],p2[2]);
+}
+}
+function collapseLoop(p){const n=p.length,o=[];for(let i=0;i<n;i++){const a=p[(i+n-1)%n],b=p[i],c=p[(i+1)%n];if((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])!==0)o.push(b);}return o;}
+function traceLoops(mask,W,H){
+const W1=W+1,out=new Map();
+const add=(x0,y0,x1,y1)=>{const k=y0*W1+x0,a=out.get(k);if(a)a.push(x1,y1);else out.set(k,[x1,y1]);};
+let total=0;
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+if(!mask[y*W+x])continue;
+if(y===0||!mask[(y-1)*W+x]){add(x,y,x+1,y);total++;}
+if(x===W-1||!mask[y*W+x+1]){add(x+1,y,x+1,y+1);total++;}
+if(y===H-1||!mask[(y+1)*W+x]){add(x+1,y+1,x,y+1);total++;}
+if(x===0||!mask[y*W+x-1]){add(x,y+1,x,y);total++;}
+}
+const loops=[];
+for(const [k0,l0] of out){
+while(l0.length){
+const sx=k0%W1,sy=(k0/W1)|0;
+const ey=l0.pop(),ex=l0.pop();
+const pts=[[sx,sy]];let cx=ex,cy=ey,dx=ex-sx,dy=ey-sy,guard=total+4;
+while(!(cx===sx&&cy===sy)&&guard-->0){
+pts.push([cx,cy]);
+const l=out.get(cy*W1+cx);
+if(!l||!l.length)break;
+let bi=0;
+if(l.length>2){let best=-9;for(let i=0;i<l.length;i+=2){const vx=l[i]-cx,vy=l[i+1]-cy,turn=vx*(-dy)+vy*dx,fwd=vx*dx+vy*dy,sc=turn>0?2:(fwd>0?1:0);if(sc>best){best=sc;bi=i;}}}
+const nx=l[bi],ny=l[bi+1];l.splice(bi,2);
+dx=nx-cx;dy=ny-cy;cx=nx;cy=ny;
+}
+loops.push(collapseLoop(pts));
+}
+}
+return loops;
+}
+function rdpOpen(pts,eps){
+const n=pts.length;if(n<3)return pts;
+const keep=new Uint8Array(n);keep[0]=keep[n-1]=1;
+const st=[[0,n-1]];
+while(st.length){
+const [i,j]=st.pop();
+const ax=pts[i][0],ay=pts[i][1],dx=pts[j][0]-ax,dy=pts[j][1]-ay,L=Math.hypot(dx,dy)||1e-9;
+let md=0,mi=-1;
+for(let k=i+1;k<j;k++){const d=Math.abs((pts[k][0]-ax)*dy-(pts[k][1]-ay)*dx)/L;if(d>md){md=d;mi=k;}}
+if(md>eps&&mi>0){keep[mi]=1;st.push([i,mi],[mi,j]);}
+}
+return pts.filter((_,i)=>keep[i]);
+}
+function simplifyLoop(p,eps){
+const n=p.length;
+if(n<5)return p;
+const len=i=>Math.hypot(p[(i+1)%n][0]-p[i][0],p[(i+1)%n][1]-p[i][1]);
+const ls=p.map((_,i)=>len(i));
+const sh=p.map((_,i)=>ls[i]<=4&&ls[(i+n-1)%n]<=4);
+let q=p.map(a=>[a[0],a[1]]);
+for(let it=0;it<2;it++){
+const cur=q;
+q=cur.map((a,i)=>{if(!sh[i])return a;const b=cur[(i+n-1)%n],c=cur[(i+1)%n];return [(b[0]+2*a[0]+c[0])/4,(b[1]+2*a[1]+c[1])/4];});
+}
+let bi=0,bd=-1;
+for(let i=1;i<n;i++){const d=(q[i][0]-q[0][0])**2+(q[i][1]-q[0][1])**2;if(d>bd){bd=d;bi=i;}}
+const h1=q.slice(0,bi+1),h2=q.slice(bi).concat([q[0]]);
+const r1=rdpOpen(h1,eps),r2=rdpOpen(h2,eps);
+return r1.concat(r2.slice(1,-1));
+}
+function smoothExtrude(arr,mask,W,H,ox,oy,S,z0,z1){
+const loops=traceLoops(mask,W,H).map(l=>simplifyLoop(l,0.7)).filter(l=>l.length>=3);
+const E=[];
+loops.forEach(l=>{const n=l.length;for(let i=0;i<n;i++){const a=l[i],b=l[(i+1)%n];if(a[1]===b[1])continue;E.push(a[1]<b[1]?[a[0],a[1],b[0],b[1]]:[b[0],b[1],a[0],a[1]]);}});
+if(!E.length)return;
+E.sort((p,q)=>p[1]-q[1]);
+const ys=[...new Set(E.flatMap(e=>[e[1],e[3]]))].sort((p,q)=>p-q);
+let ptr=0,act=[];
+const X=v=>ox+v/S;
+for(let i=0;i<ys.length-1;i++){
+const ya=ys[i],yb=ys[i+1];
+if(yb-ya<1e-9)continue;
+while(ptr<E.length&&E[ptr][1]<=ya+1e-9){act.push(E[ptr]);ptr++;}
+act=act.filter(e=>e[3]>ya+1e-9);
+if(act.length<2)continue;
+const xs=act.map(e=>{const k=(e[2]-e[0])/(e[3]-e[1]);return [e[0]+k*(ya-e[1]),e[0]+k*(yb-e[1])];});
+xs.sort((p,q)=>(p[0]+p[1])-(q[0]+q[1]));
+const Yh=oy-ya/S,Yl=oy-yb/S;
+for(let j=0;j+1<xs.length;j+=2){
+const l=xs[j],r=xs[j+1];
+if(r[0]-l[0]<1e-7&&r[1]-l[1]<1e-7)continue;
+prism(arr,[[X(l[1]),Yl,z0],[X(r[1]),Yl,z0],[X(r[0]),Yh,z0],[X(l[0]),Yh,z0],[X(l[1]),Yl,z1],[X(r[1]),Yl,z1],[X(r[0]),Yh,z1],[X(l[0]),Yh,z1]]);
+}
+}
+}
+function maskToBoxes(arr,mask,W,H,ox,oy,S,z0,z1){
+// pixel boxes are only recorded (the STEP export uses them); the printable mesh uses smooth outlines
+const open=new Map();
+for(let py=0;py<=H;py++){
+const runs=[];
+if(py<H){let run=-1;for(let px=0;px<=W;px++){const on=px<W&&mask[py*W+px];if(on&&run<0)run=px;else if(!on&&run>=0){runs.push([run,px]);run=-1;}}}
+const cur=new Set(runs.map(r=>r[0]+"-"+r[1]));
+for(const [k,o] of open){if(!cur.has(k)){boxRec(arr,ox+o.a/S,oy-py/S,z0,ox+o.b/S,oy-o.r/S,z1);open.delete(k);}}
+for(const r of runs){const k=r[0]+"-"+r[1];if(!open.has(k))open.set(k,{a:r[0],b:r[1],r:py});}
+}
+smoothExtrude(arr,mask,W,H,ox,oy,S,z0,z1);
+}
+function makeKey(name,o){
+  const S=KPX,tabR=o.holeD/2+2,fam=`"${o.fam}",cursive`;
+  const mc=document.createElement("canvas").getContext("2d");
+  let size=o.size*S;
+  mc.font=`${o.wt} ${size}px ${fam}`;
+  let m=mc.measureText(name);
+  const limit=(o.maxW-2*o.off-tabR)*S;
+  const tw=m.actualBoundingBoxLeft+m.actualBoundingBoxRight;
+  if(tw>limit&&tw>0){size*=limit/tw;mc.font=`${o.wt} ${size}px ${fam}`;m=mc.measureText(name);}
+  const font=mc.font,pad=Math.ceil((o.off+tabR*2+2)*S);
+  const asc=m.actualBoundingBoxAscent,desc=m.actualBoundingBoxDescent;
+  const W=Math.ceil(m.actualBoundingBoxLeft+m.actualBoundingBoxRight+2*pad),H=Math.ceil(asc+desc+2*pad);
+  const tx=pad+m.actualBoundingBoxLeft,ty=pad+asc;
+  const layer=stroke=>{
+    const c=document.createElement("canvas");c.width=W;c.height=H;
+    const g=c.getContext("2d",{willReadFrequently:true});
+    g.font=font;g.textAlign="left";g.textBaseline="alphabetic";g.fillStyle="#000";g.strokeStyle="#000";g.lineJoin="round";g.lineCap="round";
+    if(stroke){g.lineWidth=2*o.off*S;g.strokeText(name,tx,ty);}
+    g.fillText(name,tx,ty);
+    return g;
+  };
+  const gT=layer(false),gO=layer(true);
+  const tData=gT.getImageData(0,0,W,H).data;
+  let oData=gO.getImageData(0,0,W,H).data;
+  let x0=W,y0=H,x1=-1,y1=-1;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(oData[(y*W+x)*4+3]>110){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  if(x1<0)return null;
+  const R=tabR*S;
+  let hx,hy;
+  if(o.pos==="tl"){hx=x0+R*0.9;hy=y0+R*0.1;}
+  else if(o.pos==="tr"){hx=x1-R*0.9;hy=y0+R*0.1;}
+  else if(o.pos==="l"){hx=x0-R*0.2;hy=(y0+y1)/2;}
+  else{hx=x1+R*0.2;hy=(y0+y1)/2;}
+  let best=1e18,nx=hx,ny=hy;
+  for(let y=y0;y<=y1;y+=2)for(let x=x0;x<=x1;x+=2){
+    if(oData[(y*W+x)*4+3]>110){const d=(x-hx)*(x-hx)+(y-hy)*(y-hy);if(d<best){best=d;nx=x;ny=y;}}
+  }
+  gO.lineWidth=R*1.1;gO.beginPath();gO.moveTo(hx,hy);gO.lineTo(nx,ny);gO.stroke();
+  gO.beginPath();gO.arc(hx,hy,R,0,Math.PI*2);gO.fill();
+  oData=gO.getImageData(0,0,W,H).data;
+  const mask=new Uint8Array(W*H),tm=new Uint8Array(W*H);
+  for(let i=0;i<W*H;i++){mask[i]=oData[i*4+3]>110?1:0;tm[i]=tData[i*4+3]>110?1:0;}
+  if(o.fill){
+    const ext=new Uint8Array(W*H),st=[0];ext[0]=1;
+    while(st.length){
+      const i=st.pop(),x=i%W,y=(i/W)|0;
+      if(x>0&&!ext[i-1]&&!mask[i-1]){ext[i-1]=1;st.push(i-1);}
+      if(x<W-1&&!ext[i+1]&&!mask[i+1]){ext[i+1]=1;st.push(i+1);}
+      if(y>0&&!ext[i-W]&&!mask[i-W]){ext[i-W]=1;st.push(i-W);}
+      if(y<H-1&&!ext[i+W]&&!mask[i+W]){ext[i+W]=1;st.push(i+W);}
+    }
+    for(let i=0;i<W*H;i++)if(!ext[i])mask[i]=1;
+  }
+  const hr=o.holeD/2*S;
+  for(let y=Math.max(0,Math.floor(hy-hr));y<=Math.min(H-1,Math.ceil(hy+hr));y++)
+    for(let x=Math.max(0,Math.floor(hx-hr));x<=Math.min(W-1,Math.ceil(hx+hr));x++)
+      if((x-hx)*(x-hx)+(y-hy)*(y-hy)<=hr*hr){mask[y*W+x]=0;tm[y*W+x]=0;}
+  let fx0=W,fy0=H,fx1=-1,fy1=-1;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(mask[y*W+x]){if(x<fx0)fx0=x;if(x>fx1)fx1=x;if(y<fy0)fy0=y;if(y>fy1)fy1=y;}
+  const cx=(fx0+fx1+1)/2,cy=(fy0+fy1+1)/2;
+  const ox=-cx/S,oy=cy/S;
+  const bA=[],tA=[];
+  maskToBoxes(bA,mask,W,H,ox,oy,S,0,o.base);
+  maskToBoxes(tA,tm,W,H,ox,oy,S,o.base,o.base+o.raise);
+  const hole=[(hx-cx)/S,(cy-hy)/S];
+  const dl=Math.hypot(hole[0],hole[1])||1;
+  return {name,base:bA,frame:[],text:tA,w:(fx1-fx0+1)/S,h:(fy1-fy0+1)/S,hole,dir:[hole[0]/dl,hole[1]/dl],pos:[0,0]};
+}
+async function buildK(){
+  const names=$("kNames").value.split("\n").map(t=>t.trim()).filter(Boolean).slice(0,24);
+  const [fam,wt]=$("kFont").value.split("|");
+  const o={fam,wt,size:num("kSize",18),maxW:num("kMaxW",70),off:Math.max(0.5,num("kOffset",2.2)),base:num("kBase",2),raise:num("kRaise",1.2),holeD:Math.max(2,num("kHole",4)),pos:$("kTab").value,fill:$("kFill").checked};
+  try{await document.fonts.load(`${wt} 40px "${fam}"`,names.join(" ")||"A");}catch(e){}
+  const items=[];
+  names.forEach(n=>{const it=makeKey(n,o);if(it)items.push(it);});
+  const cols=Math.max(1,Math.round(num("kCols",3))),gap=Math.max(0,num("kGap",4));
+  const cellW=Math.max(0,...items.map(i=>i.w)),cellH=Math.max(0,...items.map(i=>i.h));
+  const usedCols=Math.min(cols,items.length||1),rows=Math.ceil(items.length/cols)||1;
+  const totalW=usedCols*cellW+(usedCols-1)*gap,totalD=rows*cellH+(rows-1)*gap;
+  items.forEach((it,i)=>{const c=i%cols,r=Math.floor(i/cols);it.pos=[-totalW/2+cellW/2+c*(cellW+gap),totalD/2-cellH/2-r*(cellH+gap)];});
+  return {kind:"keychain",items,names,plateW:num("kPW",256),plateD:num("kPD",256),itemW:cellW,itemH:cellH,totalW,totalD,rows,usedCols,gap,cols,base:o.base,raise:o.raise,holeD:o.holeD,single:viewMode==="single"};
+}
+function updateUIK(){
+  const b=built,n=b.items.length;
+  $("count").textContent=n+(n===1?" keychain":" keychains");
+  $("heroSpec").textContent=n?`${b.itemW.toFixed(0)} × ${b.itemH.toFixed(0)} mm · Base ${fmt(b.base)} mm · Text +${fmt(b.raise)} mm`:"No names yet";
+  $("dims").textContent=`${b.totalW.toFixed(1)} × ${b.totalD.toFixed(1)} × ${(b.base+b.raise).toFixed(1)} mm`;
+  const mg=5,fits=b.totalW+2*mg<=b.plateW&&b.totalD+2*mg<=b.plateD,st=$("kStatus");
+  if(!n){st.className="status bad";st.textContent="Add at least one name to build a preview.";}
+  else if(fits){st.className="status";st.textContent=`${n} keychain${n>1?"s":""} · ${b.usedCols} column${b.usedCols>1?"s":""} × ${b.rows} row${b.rows>1?"s":""} · ${b.totalW.toFixed(1)} × ${b.totalD.toFixed(1)} mm. Fits the plate with a 5 mm margin`;}
+  else{st.className="status bad";st.textContent=`${b.totalW.toFixed(1)} × ${b.totalD.toFixed(1)} mm does not fit a ${b.plateW} × ${b.plateD} mm plate with a 5 mm margin. Reduce columns or spacing, or enlarge the plate.`;}
+  $("info").innerHTML=`<b>${n} keychain${n===1?"":"s"} · Spacing ${fmt(b.gap)} mm</b>${fmt(b.holeD)} mm hole for a key ring. ${fits?"The layout fits the plate with a 5 mm margin.":"The layout is too large for the plate."}`;
+  $("sKBase").style.background=$("kcBase").value;$("sKText").style.background=$("kcText").value;
+}
+let kTok=0;
+async function refreshK(msg){
+  const t=++kTok,b=await buildK();
+  if(t!==kTok)return;
+  built=b;updateUIK();drawScene();
+  if(msg)$("msg").textContent=msg;
+}
+const TOOL_UI={
+nametag:{side:"sideNametag",card:"Nametag",h:"Nametag studio",p:"Create professional name plates, one name or a full batch."},
+keychain:{side:"sideKey",card:"Name keychain",h:"Name keychain",p:"Script lettering on a coloured outline, with a hole for the ring."},
+clicker:{side:"sideClick",card:"Clicker",h:"Clicker",p:"Name clickers: one MX keycap per letter, with base shapes, symbols and a keychain eyelet."},
+initial:{side:"sideInit",card:"Initial keychain",h:"Initial keychain",p:"The first letter becomes a big keychain, with the whole name cut through it."},
+desk:{side:"sideDesk",card:"Namedesk",h:"Namedesk",p:"Chunky block-letter desk names with a script title on top."}
+};
+function setTool(t){
+if(tool===t)return;
+tool=t;
+for(const k in TOOL_UI)$(TOOL_UI[k].side).hidden=k!==t;
+document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("on",b.dataset.tool===TOOL_UI[t].card));
+document.querySelector(".hero h1").textContent=TOOL_UI[t].h;
+document.querySelector(".hero p:not(.kick)").textContent=TOOL_UI[t].p;
+if(t==="keychain"){refreshK("Keychain ready. Exports use your current settings.").then(()=>setCamMode("3d"));}
+else if(t==="clicker"){refreshC("Clicker ready. Exports use your current settings.").then(()=>setCamMode("top"));}
+else if(t==="initial"){refreshI("Initial keychain ready. Exports use your current settings.").then(()=>setCamMode("top"));}
+else if(t==="desk"){refreshD("Namedesk ready. Exports use your current settings.").then(()=>setCamMode("3d"));}
+else{kTok++;refresh("Preview ready. Exports use your current settings.");setCamMode("top");}
+}
+const kPresets={pink:["#ee3d96","#ffffff"],blue:["#2f7de1","#ffffff"],mint:["#3cc5a0","#ffffff"],purple:["#7b4fd6","#ffffff"],gold:["#141414","#d9b45a"]};
+$("kPreset").addEventListener("change",e=>{const p=kPresets[e.target.value];if(!p)return;$("kcBase").value=p[0];$("kcText").value=p[1];updateUIK();drawScene();$("msg").textContent="Colours updated.";});
+["kcBase","kcText"].forEach(id=>$(id).addEventListener("input",()=>{$("kPreset").value="custom";updateUIK();drawScene();}));
+["kNames","kFont","kSize","kMaxW","kOffset","kBase","kRaise","kHole","kTab","kFill","kCols","kGap","kPW","kPD"].forEach(id=>{
+  let t;const ev=($(id).type==="checkbox"||$(id).tagName==="SELECT")?"change":"input";
+  $(id).addEventListener(ev,()=>{clearTimeout(t);t=setTimeout(()=>refreshK("Preview updated."),250);});
+});
+$("kGen").addEventListener("click",()=>refreshK("Preview ready. Exports use your current settings."));
+$("kFit").addEventListener("click",()=>{
+  const cw=built&&built.kind==="keychain"&&built.itemW?built.itemW:70,gap=num("kGap",4),pw=num("kPW",256);
+  const c=Math.max(1,Math.floor((pw-10+gap)/(cw+gap)));
+  $("kCols").value=c;refreshK(`Columns set to ${c} to fit the plate.`);
+});
+
+/* ---------- name clicker (MX switch) ---------- */
+const ck={shape:"rsq",variant:"standard",label:"raised"};
+const CK_FONTS={"Liberation Sans":'"Liberation Sans",Arial,Helvetica,sans-serif',"DejaVu Sans":'"DejaVu Sans",Verdana,sans-serif',"Arial":'Arial,Helvetica,sans-serif',"Verdana":'Verdana,Geneva,sans-serif',"Comic Sans MS":'"Comic Sans MS","Comic Sans",cursive',"Times New Roman":'"Times New Roman",Times,serif',"Courier New":'"Courier New",Courier,monospace'};
+const CK_COL={Yellow:"#f5d90a",White:"#ffffff",Black:"#111111",Red:"#e53935",Blue:"#2f7de1",Green:"#2eb872",Orange:"#ff8a1f",Pink:"#ee3d96",Purple:"#7b4fd6",Gray:"#8a8f94"};
+function rrect(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function ckRadius(shape,size){return shape==="round"?size/2:shape==="rsq"?size*0.22:Math.min(1,size*0.06);}
+function ckShapePath(g,shape,cx,cy,size){g.beginPath();rrect(g,cx-size/2,cy-size/2,size,size,ckRadius(shape,size));}
+function drawSymbol(g,name,cx,cy,r){
+const poly=pts=>{g.beginPath();pts.forEach((p,i)=>{const x=cx+p[0]*r,y=cy+p[1]*r;if(i)g.lineTo(x,y);else g.moveTo(x,y);});g.closePath();g.fill();};
+const circ=(x,y,rad)=>{g.beginPath();g.arc(cx+x*r,cy+y*r,rad*r,0,Math.PI*2);g.fill();};
+const line=(pts,w)=>{g.lineWidth=w*r;g.lineCap="round";g.lineJoin="round";g.beginPath();pts.forEach((p,i)=>{const x=cx+p[0]*r,y=cy+p[1]*r;if(i)g.lineTo(x,y);else g.moveTo(x,y);});g.stroke();};
+const cut=fn=>{g.save();g.globalCompositeOperation="destination-out";fn();g.restore();};
+if(name==="heart"){g.beginPath();const k=r*2/32;for(let i=0;i<=120;i++){const t=i/120*Math.PI*2,hx=16*Math.pow(Math.sin(t),3),hy=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);const px=cx+hx*k,py=cy-(hy+2.5)*k;if(i)g.lineTo(px,py);else g.moveTo(px,py);}g.closePath();g.fill();}
+else if(name==="paw"){g.beginPath();g.ellipse(cx,cy+0.38*r,0.62*r,0.5*r,0,0,Math.PI*2);g.fill();[[-0.72,-0.05],[-0.25,-0.55],[0.25,-0.55],[0.72,-0.05]].forEach(p=>circ(p[0],p[1],0.24));}
+else if(name==="bolt"){poly([[0.15,-1],[-0.6,0.12],[-0.1,0.12],[-0.25,1],[0.6,-0.22],[0.1,-0.22],[0.45,-1]]);}
+else if(name==="crown"){poly([[-1,0.7],[-1,-0.55],[-0.5,0],[0,-0.85],[0.5,0],[1,-0.55],[1,0.7]]);}
+else if(name==="smiley"){circ(0,0,1);cut(()=>{circ(-0.35,-0.25,0.13);circ(0.35,-0.25,0.13);g.lineWidth=0.14*r;g.lineCap="round";g.beginPath();g.arc(cx,cy+0.05*r,0.55*r,0.15*Math.PI,0.85*Math.PI);g.stroke();});}
+else if(name==="soccer"){g.lineWidth=0.1*r;g.beginPath();g.arc(cx,cy,0.92*r,0,Math.PI*2);g.stroke();const pent=[];for(let k=0;k<5;k++){const a=-Math.PI/2+k*2*Math.PI/5;pent.push([Math.cos(a)*0.4,Math.sin(a)*0.4]);line([[Math.cos(a)*0.4,Math.sin(a)*0.4],[Math.cos(a)*0.92,Math.sin(a)*0.92]],0.1);}poly(pent);}
+else if(name==="bicycle"){g.lineWidth=0.14*r;[[-0.58,0.3],[0.58,0.3]].forEach(c=>{g.beginPath();g.arc(cx+c[0]*r,cy+c[1]*r,0.42*r,0,Math.PI*2);g.stroke();});line([[-0.58,0.3],[-0.15,-0.25],[0.42,-0.25],[0.58,0.3]],0.12);line([[-0.15,-0.25],[0.05,0.3],[0.42,-0.25]],0.12);line([[-0.32,-0.45],[-0.02,-0.45]],0.12);line([[0.42,-0.25],[0.38,-0.58],[0.62,-0.62]],0.12);}
+else if(name==="car"){poly([[-1,0.35],[-1,0],[-0.65,-0.1],[-0.4,-0.5],[0.4,-0.5],[0.7,-0.1],[1,0],[1,0.35]]);circ(-0.55,0.4,0.27);circ(0.55,0.4,0.27);cut(()=>{poly([[-0.3,-0.4],[0.3,-0.4],[0.5,-0.12],[-0.5,-0.12]]);});}
+else if(name==="flower"){for(let k=0;k<6;k++){const a=k*Math.PI/3;circ(Math.cos(a)*0.55,Math.sin(a)*0.55,0.33);}circ(0,0,0.3);cut(()=>circ(0,0,0.14));}
+else if(name==="cross"){poly([[-0.3,-1],[0.3,-1],[0.3,-0.3],[1,-0.3],[1,0.3],[0.3,0.3],[0.3,1],[-0.3,1],[-0.3,0.3],[-1,0.3],[-1,-0.3],[-0.3,-0.3]]);}
+}
+function maskOf(g,W,H){const d=g.getImageData(0,0,W,H).data,m=new Uint8Array(W*H);for(let i=0;i<W*H;i++)m[i]=d[i*4+3]>110?1:0;return m;}
+function makeClicker(name,o){
+const chars=[...name].filter(c=>c.trim());
+const hasSym=o.symbol!=="none";
+if(!chars.length&&!hasSym)return null;
+const cells=chars.slice(0,16-(hasSym?1:0)).map(c=>({ch:c}));
+if(hasSym){if(o.symPos==="start")cells.unshift({sym:o.symbol});else cells.push({sym:o.symbol});}
+const n=cells.length,S=KPX,P=o.variant==="slim"?20:24.7,Cs=o.variant==="slim"?17.8:22,wall=1.2,cav=Cs+0.8;
+const tabR=o.holeD/2+2.2,cys=cells.map((_,i)=>-(P/2+i*P));
+let tab=null;
+if(o.key==="eyelet")tab=[0,tabR*0.45];
+else if(o.key==="corner"){const r=ckRadius(o.shape,P),d=(P/2-r)*Math.SQRT2+r,dist=d+tabR*0.25;tab=[-Math.SQRT1_2*dist,cys[0]+Math.SQRT1_2*dist];}
+const xext=Math.max(P/2,tab?Math.abs(tab[0])+tabR:0)+1.5;
+const top=Math.max(0,tab?tab[1]+tabR:0)+1.5,bottom=cys[n-1]-P/2-1.5;
+const W=Math.ceil(2*xext*S),H=Math.ceil((top-bottom)*S);
+const X=x=>(x+xext)*S,Y=y=>(top-y)*S;
+const mk=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d",{willReadFrequently:true});g.fillStyle="#000";g.strokeStyle="#000";return g;};
+const gB=mk(),gV=mk(),gC=mk(),gC1=mk(),gC2=mk(),gI=mk(),gS=mk(),gL=mk();
+// base: one cup per letter (strip runs downward, first letter at the top)
+cys.forEach(cy=>{ckShapePath(gB,o.shape,X(0),Y(cy),P*S);gB.fill();ckShapePath(gV,o.shape,X(0),Y(cy),cav*S);gV.fill();});
+const bh=(o.shape==="round"?0.55:0.72)*P;
+gB.fillRect(X(-bh/2),Y(cys[0]),bh*S,(cys[0]-cys[n-1])*S);
+if(tab){gB.beginPath();gB.arc(X(tab[0]),Y(tab[1]),tabR*S,0,Math.PI*2);gB.fill();if(o.key==="eyelet")gB.fillRect(X(-tabR*0.7),Y(tab[1]),tabR*1.4*S,(tab[1]-cys[0])*S);}
+gB.globalCompositeOperation="destination-out";
+cys.forEach(cy=>gB.fillRect(X(-o.sw/2),Y(cy+o.sw/2),o.sw*S,o.sw*S));
+if(tab){gB.beginPath();gB.arc(X(tab[0]),Y(tab[1]),o.holeD/2*S,0,Math.PI*2);gB.fill();}
+// keycaps: skirt, two bevel steps, inner cavity, MX stem
+cys.forEach(cy=>{
+ckShapePath(gC,o.shape,X(0),Y(cy),Cs*S);gC.fill();
+ckShapePath(gC1,o.shape,X(0),Y(cy),(Cs-0.8)*S);gC1.fill();
+ckShapePath(gC2,o.shape,X(0),Y(cy),(Cs-1.6)*S);gC2.fill();
+ckShapePath(gI,o.shape,X(0),Y(cy),(Cs-2*wall)*S);gI.fill();
+gS.beginPath();gS.arc(X(0),Y(cy),2.75*S,0,Math.PI*2);gS.fill();
+});
+gS.globalCompositeOperation="destination-out";
+cys.forEach(cy=>{gS.fillRect(X(0)-2.075*S,Y(cy)-0.675*S,4.15*S,1.35*S);gS.fillRect(X(0)-0.675*S,Y(cy)-2.075*S,1.35*S,4.15*S);});
+// labels (upright, reading downward)
+const fam=CK_FONTS[o.font]||"sans-serif",maxCap=Math.min(o.letter,Cs*0.62);
+cells.forEach((c,i)=>{
+const cx=X(0),cy=Y(cys[i]);
+if(c.sym){drawSymbol(gL,c.sym,cx,cy,Cs*0.3*S);return;}
+let size=maxCap*S/0.72;
+gL.font=`700 ${size}px ${fam}`;
+let m=gL.measureText(c.ch);
+const lim=Cs*S*0.7,w=m.actualBoundingBoxLeft+m.actualBoundingBoxRight;
+if(w>lim&&w>0){size*=lim/w;gL.font=`700 ${size}px ${fam}`;m=gL.measureText(c.ch);}
+gL.textAlign="left";gL.textBaseline="alphabetic";
+gL.fillText(c.ch,cx+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,cy+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
+});
+const mB=maskOf(gB,W,H),mV=maskOf(gV,W,H),mC=maskOf(gC,W,H),mC1=maskOf(gC1,W,H),mC2=maskOf(gC2,W,H),mI=maskOf(gI,W,H),mS=maskOf(gS,W,H),mL=maskOf(gL,W,H);
+const mR=new Uint8Array(W*H),mBu=new Uint8Array(W*H);
+for(let i=0;i<W*H;i++){if(!mC2[i])mL[i]=0;mR[i]=mC[i]&&!mI[i]?1:0;mBu[i]=mB[i]&&!mV[i]?1:0;}
+const sub=m=>{const r=new Uint8Array(m.length);for(let i=0;i<m.length;i++)r[i]=m[i]&&!mL[i]?1:0;return r;};
+const capH=o.capH,plateT=Math.min(1.8,capH-0.8),dz=Math.min(o.labelD,plateT-0.4),stemLen=Math.max(1,capH-plateT-0.2),gapZ=5,pz=capH-plateT;
+const cavD=Math.min(4.5,Math.max(1,o.baseH-1.5));
+const bA=[],kA=[],tA=[];
+const put=(arr,mask,z0,z1,dx,tf)=>{const t=tf(z0,z1);maskToBoxes(arr,mask,W,H,-xext+dx,top,S,t[0],t[1]);};
+const emitCaps=(dx,tf)=>{
+put(kA,mS,pz-stemLen,pz,dx,tf);
+put(kA,mR,0,pz,dx,tf);
+const zt=o.label==="raised"?capH:capH-dz;
+[[mC,pz,capH-1.2],[mC1,capH-1.2,capH-0.6],[mC2,capH-0.6,capH]].forEach(([m,a,b])=>{
+if(b<=zt)put(kA,m,a,b,dx,tf);
+else if(a>=zt)put(kA,sub(m),a,b,dx,tf);
+else{put(kA,m,a,zt,dx,tf);put(kA,sub(m),zt,b,dx,tf);}
+});
+if(o.label==="raised")put(tA,mL,capH,capH+dz,dx,tf);
+else if(o.label==="flush")put(tA,mL,capH-dz,capH,dx,tf);
+};
+const zb=o.baseH+gapZ,asm=(a,b)=>[a+zb,b+zb],id=(a,b)=>[a,b];
+const sh=o.label==="raised"?dz:0;
+const printTf=o.flip?((a,b)=>[capH-b+sh,capH-a+sh]):id;
+if(o.out!=="caps"){put(bA,mB,0,o.baseH-cavD,0,id);put(bA,mBu,o.baseH-cavD,o.baseH,0,id);}
+if(o.out==="assembly")emitCaps(0,asm);
+else if(o.out==="caps")emitCaps(0,printTf);
+else if(o.out==="separate")emitCaps(Math.max(2*P+0.3,xext+Cs/2+5),printTf);
+let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9,mxz=0;
+[bA,kA,tA].forEach(a=>(a.b||[]).forEach(b=>{mnx=Math.min(mnx,b[0]);mxx=Math.max(mxx,b[3]);mny=Math.min(mny,b[1]);mxy=Math.max(mxy,b[4]);mxz=Math.max(mxz,b[5]);}));
+if(mxx<mnx)return null;
+return {name,base:bA,frame:kA,text:tA,w:mxx-mnx,h:mxy-mny,off:[(mnx+mxx)/2,(mny+mxy)/2],zmax:mxz,seg:n,pos:[0,0]};
+}
+async function buildC(){
+const names=$("ckNames").value.split("\n").map(t=>t.trim()).filter(Boolean).slice(0,12);
+const o={font:$("ckFont").value,shape:ck.shape,variant:ck.variant,label:ck.label,symbol:$("ckSymbol").value,symPos:$("ckSymPos").value,key:$("ckKey").value,out:$("ckOut").value,flip:$("ckOrient").value==="down",letter:num("ckLetter",10),baseH:num("ckBaseH",5),sw:num("ckSw",14.2),capH:num("ckCapH",4),labelD:num("ckLabelD",0.8),holeD:Math.max(2,num("ckHole",4))};
+const items=[];
+names.forEach(n=>{const it=makeClicker(n,o);if(it)items.push(it);});
+const cols=Math.max(1,Math.round(num("ckCols",1))),gap=Math.max(0,num("ckSp",6));
+const cellW=Math.max(0,...items.map(i=>i.w)),cellH=Math.max(0,...items.map(i=>i.h));
+const usedCols=Math.min(cols,items.length||1),rows=Math.ceil(items.length/cols)||1;
+const totalW=usedCols*cellW+(usedCols-1)*gap,totalD=rows*cellH+(rows-1)*gap;
+items.forEach((it,i)=>{const c=i%cols,r=Math.floor(i/cols);const gx=-totalW/2+cellW/2+c*(cellW+gap),gy=totalD/2-cellH/2-r*(cellH+gap);it.pos=[gx-it.off[0],gy-it.off[1]];});
+return {kind:"clicker",items,names,plateW:num("ckPW",256),plateD:num("ckPD",256),itemW:cellW,itemH:cellH,totalW,totalD,rows,usedCols,gap,cols,zmax:Math.max(0,...items.map(i=>i.zmax)),segs:items.reduce((a,i)=>a+i.seg,0),opts:o,single:viewMode==="single"};
+}
+function updateUIC(){
+const b=built,n=b.items.length,o=b.opts;
+$("count").textContent=n+(n===1?" clicker":" clickers");
+$("heroSpec").textContent=n?`${b.itemW.toFixed(0)} \u00d7 ${b.itemH.toFixed(0)} mm \u00b7 ${o.variant==="slim"?"Slim":"Standard"} \u00b7 ${b.items[0].seg} segments`:"No names yet";
+$("dims").textContent=`${b.totalW.toFixed(1)} \u00d7 ${b.totalD.toFixed(1)} \u00d7 ${b.zmax.toFixed(1)} mm`;
+const mg=5,fits=b.totalW+2*mg<=b.plateW&&b.totalD+2*mg<=b.plateD,st=$("ckStatus");
+if(!n){st.className="status bad";st.textContent="Add at least one name to build a preview.";}
+else if(fits){st.className="status";st.textContent=`${n} clicker${n>1?"s":""} \u00b7 ${b.usedCols} column${b.usedCols>1?"s":""} \u00d7 ${b.rows} row${b.rows>1?"s":""} \u00b7 ${b.totalW.toFixed(1)} \u00d7 ${b.totalD.toFixed(1)} mm. Fits the plate with a 5 mm margin`;}
+else{st.className="status bad";st.textContent=`${b.totalW.toFixed(1)} \u00d7 ${b.totalD.toFixed(1)} mm does not fit a ${b.plateW} \u00d7 ${b.plateD} mm plate with a 5 mm margin. Reduce columns or spacing, or enlarge the plate.`;}
+const warn=(o.flip&&o.label==="raised"&&(o.out==="separate"||o.out==="caps"))?" Raised letters with the top face down need supports.":"";
+$("info").innerHTML=`<b>${n} clicker${n===1?"":"s"} \u00b7 ${b.segs} MX switch${b.segs===1?"":"es"} needed</b>${o.out==="assembly"?"Assembly preview: keycaps shown above the base.":o.out==="separate"?"Base on the left, keycaps on the right, name reading downward.":o.out==="base"?"Base only.":"Keycaps only."}${warn}`;
+$("sCkBase").style.background=$("ckcBase").value;$("sCkKey").style.background=$("ckcKey").value;$("sCkText").style.background=$("ckcText").value;
+}
+async function refreshC(msg){
+const t=++kTok,b=await buildC();
+if(t!==kTok)return;
+built=b;updateUIC();drawScene();
+if(msg)$("msg").textContent=msg;
+}
+{const opts='<option value="custom">Custom</option>'+Object.keys(CK_COL).map(k=>`<option>${k}</option>`).join("");
+[["ckpBase","Black","ckcBase"],["ckpKey","White","ckcKey"],["ckpText","Black","ckcText"]].forEach(([sel,def,col])=>{
+const el=$(sel);el.innerHTML=opts;el.value=def;
+el.addEventListener("change",e=>{const v=CK_COL[e.target.value];if(!v)return;$(col).value=v;updateUIC();drawScene();});
+$(col).addEventListener("input",()=>{el.value="custom";updateUIC();drawScene();});
+});}
+[["ckShape","shape"],["ckVariant","variant"],["ckLabel","label"]].forEach(([id,key])=>{
+$(id).addEventListener("click",e=>{
+const b=e.target.closest("button[data-v]");if(!b)return;
+ck[key]=b.dataset.v;
+document.querySelectorAll("#"+id+" button").forEach(x=>x.classList.toggle("on",x===b));
+refreshC("Preview updated.");
+});
+});
+["ckNames","ckFont","ckLetter","ckSymbol","ckSymPos","ckKey","ckOut","ckOrient","ckHole","ckBaseH","ckSw","ckCapH","ckLabelD","ckCols","ckSp","ckPW","ckPD"].forEach(id=>{
+let t;const ev=($(id).tagName==="SELECT")?"change":"input";
+$(id).addEventListener(ev,()=>{clearTimeout(t);t=setTimeout(()=>refreshC("Preview updated."),250);});
+});
+$("ckGen").addEventListener("click",()=>refreshC("Preview ready. Exports use your current settings."));
+$("ckFit").addEventListener("click",()=>{
+const cw=built&&built.kind==="clicker"&&built.itemW?built.itemW:100,gap=num("ckSp",6),pw=num("ckPW",256);
+const c=Math.max(1,Math.floor((pw-10+gap)/(cw+gap)));
+$("ckCols").value=c;refreshC(`Columns set to ${c} to fit the plate.`);
+});
+/* ---------- initial keychain (big first letter, name cut through) ---------- */
+const IK_W={"Fredoka":700,"Londrina Solid":900};
+const ikWt=f=>IK_W[f]||400;
+const ikStack=f=>f==="Bodo Amat"?'"Bodo Amat","Chewy",sans-serif':`"${f}","Chewy",sans-serif`;
+function ikFontInstalled(){const c=document.createElement("canvas").getContext("2d");c.font='72px monospace';const a=c.measureText("mmmmmmmmmmWi").width;c.font='72px "Bodo Amat", monospace';return c.measureText("mmmmmmmmmmWi").width!==a;}
+function ikFontStatus(){$("ikFontStat").textContent=ikFontInstalled()?"Bodo Amat is loaded.":"Bodo Amat isn't installed here, so the similar font Chewy is used. Upload Bodo Amat.ttf below to use the real one.";}
+async function ikAddFont(buf){const ff=new FontFace("Bodo Amat",buf);await ff.load();document.fonts.add(ff);}
+function b64FromBuf(buf){const u=new Uint8Array(buf);let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);}
+function bufFromB64(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}
+function ikStartup(){
+ikFontStatus();
+const st=lsGet("nts_bodofont");
+if(st){try{ikAddFont(bufFromB64(st)).then(()=>{ikFontStatus();if(tool==="initial")refreshI();}).catch(()=>{});}catch(e){}}
+}
+$("ikFontFile").addEventListener("change",async e=>{
+const f=e.target.files&&e.target.files[0];if(!f)return;
+try{
+const buf=await f.arrayBuffer();
+await ikAddFont(buf);
+lsSet("nts_bodofont",b64FromBuf(buf));
+ikFontStatus();refreshI("Font loaded.");
+}catch(err){$("ikFontStat").textContent="That file couldn't be used as a font. Try the .ttf file from the download.";}
+});
+function makeInitial(name,o){
+const chars=[...name.trim()];
+if(!chars.length)return null;
+const first=o.upper?chars[0].toUpperCase():chars[0],full=o.upper?name.trim().toUpperCase():name.trim();
+const S=KPX,fam=ikStack(o.font),wt=ikWt(o.font),rad=(o.rot||0)*Math.PI/180,horiz=Math.abs(Math.sin(rad))<0.7071;
+const mc=document.createElement("canvas").getContext("2d");
+mc.font=`${wt} 100px ${fam}`;
+let m=mc.measureText(first);
+const gh=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+if(gh<=0)return null;
+const size=100*o.height*S/gh;
+mc.font=`${wt} ${size}px ${fam}`;m=mc.measureText(first);
+const lw=m.actualBoundingBoxLeft+m.actualBoundingBoxRight,lh=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+const pad=3*S,W=Math.ceil(lw+2*pad),H=Math.ceil(lh+2*pad);
+const mk=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d",{willReadFrequently:true});g.fillStyle="#000";g.textAlign="left";g.textBaseline="alphabetic";return g;};
+const gO=mk(),gN=mk();
+gO.font=`${wt} ${size}px ${fam}`;
+gO.fillText(first,pad+m.actualBoundingBoxLeft,pad+m.actualBoundingBoxAscent);
+const mO=maskOf(gO,W,H);
+// keyring hole: highest spot where a ring of material fits around it
+const hr=o.holeD/2*S;
+const fits=(x,y,R)=>{if(!mO[Math.round(y)*W+Math.round(x)])return false;for(let k=0;k<24;k++){const a=k/24*Math.PI*2,px=Math.round(x+Math.cos(a)*R),py=Math.round(y+Math.sin(a)*R);if(px<0||py<0||px>=W||py>=H||!mO[py*W+px])return false;}return true;};
+let y0=-1;
+for(let y=0;y<H&&y0<0;y++)for(let x=0;x<W;x++)if(mO[y*W+x]){y0=y;break;}
+let hx=-1,hy=-1;
+for(const clr of [1.4,0.9,0.5]){
+const R=hr+clr*S;
+for(let y=y0;y<H&&hx<0;y+=2){
+let bx=-1,bd=1e9;
+for(let x=0;x<W;x+=3){if(fits(x,y,R)){const d=Math.abs(x-W/2);if(d<bd){bd=d;bx=x;}}}
+if(bx>=0){hx=bx;hy=y;}
+}
+if(hx>=0)break;
+}
+if(hx<0){hx=W/2;hy=y0+hr+S;}
+const keep=hr+4*S,keep2=keep*keep;
+// name: drawn at the letter centre, horizontal or rotated to vertical
+let ns=o.nameH*S/0.72;
+const famN=ikStack(o.nfont||o.font),wtN=ikWt(o.nfont||o.font),nChars=[...full];
+// lay the name out letter by letter so the spacing can be changed
+const layN=sz=>{
+gN.font=`${wtN} ${sz}px ${famN}`;
+const sp=(o.nls||0)/100*sz;
+if(!sp||nChars.length<2){const m=gN.measureText(full);return {l:m.actualBoundingBoxLeft,r:m.actualBoundingBoxRight,a:m.actualBoundingBoxAscent,d:m.actualBoundingBoxDescent,xs:null};}
+let x=0,l=0,r=0,a=0,d=0;const xs=[];
+nChars.forEach((ch,i)=>{const m=gN.measureText(ch);if(i===0)l=m.actualBoundingBoxLeft;xs.push(x);r=Math.max(r,x+m.actualBoundingBoxRight);a=Math.max(a,m.actualBoundingBoxAscent);d=Math.max(d,m.actualBoundingBoxDescent);x+=m.width+sp;});
+return {l,r,a,d,xs};
+};
+let nm=layN(ns);
+const nw=nm.l+nm.r,lim=1/(Math.abs(Math.cos(rad))/lw+Math.abs(Math.sin(rad))/(lh*0.96));
+if(o.fitName&&nw>lim&&nw>0){ns*=lim/nw;nm=layN(ns);}
+const ncx=pad+lw/2,ncy=pad+lh/2;
+gN.save();gN.translate(ncx,ncy);gN.rotate(rad);
+{const x0=(nm.l-nm.r)/2,y0=(nm.a-nm.d)/2;
+if(nm.xs)nChars.forEach((ch,i)=>gN.fillText(ch,x0+nm.xs[i],y0));else gN.fillText(full,x0,y0);}
+gN.restore();
+const mN0=maskOf(gN,W,H);
+let dx=Math.round(lw*o.x/100),dy=Math.round(lh*(o.y/100-0.5));
+if(o.auto){
+const pts=[];
+for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2)if(mN0[y*W+x])pts.push(x,y);
+if(pts.length){
+const np=pts.length/2,pref=(horiz?0.12:0)*lh;
+let best=-1e9,bdx=0,bdy=0;
+for(let ddy=-0.4*lh;ddy<=0.4*lh;ddy+=0.03*lh)for(let ddx=-0.3*lw;ddx<=0.3*lw;ddx+=0.05*lw){
+const cx=Math.round(ddx),cy=Math.round(ddy);let ov=0,bad=false;
+for(let i=0;i<pts.length;i+=2){const px=pts[i]+cx,py=pts[i+1]+cy;
+const ex=px-hx,ey=py-hy;if(ex*ex+ey*ey<keep2){bad=true;break;}
+if(px>=0&&px<W&&py>=0&&py<H&&mO[py*W+px])ov++;}
+if(bad)continue;
+const sc=ov/np*1000-(Math.abs(cx)/lw+Math.abs(cy-pref)/lh)*100;
+if(sc>best){best=sc;bdx=cx;bdy=cy;}
+}
+dx=bdx;dy=bdy;
+}
+}
+const mN=new Uint8Array(W*H);
+for(let y=0;y<H;y++){const sy=y-dy;if(sy<0||sy>=H)continue;for(let x=0;x<W;x++){const sx=x-dx;if(sx<0||sx>=W)continue;if(mN0[sy*W+sx])mN[y*W+x]=1;}}
+// never cut near the keyring hole
+for(let y=Math.max(0,Math.floor(hy-keep));y<=Math.min(H-1,Math.ceil(hy+keep));y++)
+for(let x=Math.max(0,Math.floor(hx-keep));x<=Math.min(W-1,Math.ceil(hx+keep));x++)
+if((x-hx)*(x-hx)+(y-hy)*(y-hy)<=keep2)mN[y*W+x]=0;
+const mask=new Uint8Array(W*H);
+for(let i=0;i<W*H;i++)mask[i]=mO[i]&&!mN[i]?1:0;
+for(let y=Math.max(0,Math.floor(hy-hr));y<=Math.min(H-1,Math.ceil(hy+hr));y++)
+for(let x=Math.max(0,Math.floor(hx-hr));x<=Math.min(W-1,Math.ceil(hx+hr));x++)
+if((x-hx)*(x-hx)+(y-hy)*(y-hy)<=hr*hr)mask[y*W+x]=0;
+let fx0=W,fy0=H,fx1=-1,fy1=-1;
+for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(mask[y*W+x]){if(x<fx0)fx0=x;if(x>fx1)fx1=x;if(y<fy0)fy0=y;if(y>fy1)fy1=y;}
+if(fx1<0)return null;
+const cx=(fx0+fx1+1)/2,cy=(fy0+fy1+1)/2,bA=[];
+maskToBoxes(bA,mask,W,H,-cx/S,cy/S,S,0,o.thick);
+return {name,base:bA,frame:[],text:[],w:(fx1-fx0+1)/S,h:(fy1-fy0+1)/S,zmax:o.thick,pos:[0,0]};
+}
+async function buildI(){
+const names=$("ikNames").value.split("\n").map(t=>t.trim()).filter(Boolean).slice(0,12);
+const upper=$("ikUpper").checked;
+try{const used=new Set(["Bodo Amat","Chewy"]);names.forEach(n=>{const d=ikData[n]||{};used.add(d.font||IK_DEF.font);if(d.nfont)used.add(d.nfont);});for(const f of used)await document.fonts.load(`${ikWt(f)} 40px "${f}"`,names.join(" ")||"A");}catch(e){}
+const items=[];
+names.forEach(n=>{const q=Object.assign({},IK_DEF,ikData[n]||{});const it=makeInitial(n,{height:q.height,thick:q.thick,holeD:Math.max(2,q.hole),font:q.font,nfont:q.nfont||q.font,nls:q.nls||0,nameH:q.nameH,x:q.x,y:q.y,rot:q.rot,auto:q.auto,fitName:q.fit,upper});if(it)items.push(it);});
+const cols=Math.max(1,Math.round(num("ikCols",3))),gap=Math.max(0,num("ikSp",6));
+const cellW=Math.max(0,...items.map(i=>i.w)),cellH=Math.max(0,...items.map(i=>i.h));
+const usedCols=Math.min(cols,items.length||1),rows=Math.ceil(items.length/cols)||1;
+const totalW=usedCols*cellW+(usedCols-1)*gap,totalD=rows*cellH+(rows-1)*gap;
+items.forEach((it,i)=>{const c=i%cols,r=Math.floor(i/cols);it.pos=[-totalW/2+cellW/2+c*(cellW+gap),totalD/2-cellH/2-r*(cellH+gap)];});
+return {kind:"initial",items,names,plateW:num("ikPW",256),plateD:num("ikPD",256),itemW:cellW,itemH:cellH,totalW,totalD,rows,usedCols,gap,cols,thick:Math.max(0,...items.map(i=>i.zmax)),single:viewMode==="single"};
+}
+function updateUII(){
+const b=built,n=b.items.length;
+$("count").textContent=n+(n===1?" keychain":" keychains");
+$("heroSpec").textContent=n?`${b.itemW.toFixed(0)} \u00d7 ${b.itemH.toFixed(0)} mm \u00b7 ${fmt(b.thick)} mm thick`:"No names yet";
+$("dims").textContent=`${b.totalW.toFixed(1)} \u00d7 ${b.totalD.toFixed(1)} \u00d7 ${b.thick.toFixed(1)} mm`;
+const mg=5,fits=b.totalW+2*mg<=b.plateW&&b.totalD+2*mg<=b.plateD,st=$("ikStatus");
+if(!n){st.className="status bad";st.textContent="Add at least one name to build a preview.";}
+else if(fits){st.className="status";st.textContent=`${n} keychain${n>1?"s":""} \u00b7 ${b.usedCols} column${b.usedCols>1?"s":""} \u00d7 ${b.rows} row${b.rows>1?"s":""} \u00b7 ${b.totalW.toFixed(1)} \u00d7 ${b.totalD.toFixed(1)} mm. Fits the plate with a 5 mm margin`;}
+else{st.className="status bad";st.textContent=`${b.totalW.toFixed(1)} \u00d7 ${b.totalD.toFixed(1)} mm does not fit a ${b.plateW} \u00d7 ${b.plateD} mm plate with a 5 mm margin. Reduce columns or spacing, or enlarge the plate.`;}
+$("info").innerHTML=`<b>${n} initial keychain${n===1?"":"s"} \u00b7 ${fmt(b.thick)} mm thick</b>The name is cut right through the letter, never near the keyring hole. Round parts inside cut letters (like the centre of A, O or R) fall out.`;
+$("sIkBase").style.background=$("ikcBase").value;
+}
+async function refreshI(msg){
+const t=++kTok,b=await buildI();
+if(t!==kTok)return;
+built=b;updateUII();drawScene();
+if(msg)$("msg").textContent=msg;
+}
+{const opts='<option value="custom">Custom</option>'+Object.keys(CK_COL).map(k=>`<option>${k}</option>`).join("");
+const el=$("ikpBase");el.innerHTML=opts;el.value="Blue";
+el.addEventListener("change",e=>{const v=CK_COL[e.target.value];if(!v)return;$("ikcBase").value=v;updateUII();drawScene();});
+$("ikcBase").addEventListener("input",()=>{el.value="custom";updateUII();drawScene();});}
+const IK_DEF={height:70,thick:2,hole:3.5,nameH:6,x:0,y:62,rot:0,font:"Bodo Amat",nfont:"",nls:0,auto:true,fit:true};
+{const nf=$("ikNFont");nf.innerHTML='<option value="">Same as letter font</option>'+$("ikFont").innerHTML;}
+const ikData={};
+const ikNameList=()=>$("ikNames").value.split("\n").map(t=>t.trim()).filter(Boolean).slice(0,12);
+const ikCur=()=>$("ikSel").value;
+function ikRead(){return {height:num("ikSize",70),thick:num("ikThick",2),hole:num("ikHole",3.5),nameH:num("ikNameH",6),x:num("ikX",0),y:num("ikY",62),rot:num("ikRot",0),font:$("ikFont").value,nfont:$("ikNFont").value,nls:num("ikLS",0),auto:$("ikAuto").checked,fit:$("ikFitName").checked};}
+function ikWrite(q){
+$("ikSize").value=q.height;$("ikThick").value=q.thick;$("ikHole").value=q.hole;$("ikNameH").value=q.nameH;$("ikX").value=q.x;$("ikY").value=q.y;
+$("ikRot").value=q.rot;$("ikFont").value=q.font;$("ikNFont").value=q.nfont||"";$("ikLS").value=q.nls||0;$("ikAuto").checked=q.auto;$("ikFitName").checked=q.fit;ikHi(q.rot);
+[["ikSize","ikSizev"],["ikNameH","ikNameHv"],["ikX","ikXv"],["ikY","ikYv"],["ikRot","ikRotv"],["ikLS","ikLSv"]].forEach(([i,o])=>{$(o).textContent=$(i).value;});
+}
+function ikRefreshSel(){
+const names=[...new Set(ikNameList())],el=$("ikSel"),prev=el.value;
+el.innerHTML=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
+el.value=names.includes(prev)?prev:(names[0]||"");
+if(!prev&&el.value&&!ikData[el.value])ikData[el.value]=ikRead();
+ikWrite(Object.assign({},IK_DEF,ikData[el.value]||{}));
+}
+["ikSize","ikThick","ikHole","ikNameH","ikX","ikY","ikRot","ikFont","ikNFont","ikLS","ikAuto","ikFitName"].forEach(id=>{
+let t;const ev=($(id).type==="checkbox")?"change":"input";
+$(id).addEventListener(ev,()=>{
+if(id==="ikX"||id==="ikY")$("ikAuto").checked=false;
+if(id==="ikRot")ikHi(num("ikRot",0));
+if(ikCur())ikData[ikCur()]=ikRead();
+clearTimeout(t);t=setTimeout(()=>refreshI("Preview updated."),250);
+});
+});
+["ikUpper","ikCols","ikSp","ikPW","ikPD"].forEach(id=>{
+let t;const ev=($(id).type==="checkbox")?"change":"input";
+$(id).addEventListener(ev,()=>{clearTimeout(t);t=setTimeout(()=>refreshI("Preview updated."),250);});
+});
+{let t;$("ikNames").addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>{ikRefreshSel();refreshI("Preview updated.");},250);});}
+$("ikSel").addEventListener("change",()=>{ikWrite(Object.assign({},IK_DEF,ikData[ikCur()]||{}));$("msg").textContent=`Editing ${ikCur()}. Changes now apply to this name only.`;});
+$("ikApplyAll").addEventListener("click",()=>{const q=ikRead();ikNameList().forEach(n=>{ikData[n]=Object.assign({},q);});refreshI("Settings applied to all names.");});
+function ikHi(r){document.querySelectorAll("#ikDir button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="horizontal"&&r===0)||(b.dataset.v==="vertical"&&r===90)));}
+$("ikDir").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;$("ikRot").value=b.dataset.v==="vertical"?90:0;$("ikRotv").textContent=$("ikRot").value;ikHi(num("ikRot",0));if(ikCur())ikData[ikCur()]=ikRead();refreshI("Name rotation changed.");});
+$("ikGen").addEventListener("click",()=>refreshI("Preview ready. Exports use your current settings."));
+$("ikFit").addEventListener("click",()=>{
+const cw=built&&built.kind==="initial"&&built.itemW?built.itemW:70,gap=num("ikSp",6),pw=num("ikPW",256);
+const c=Math.max(1,Math.floor((pw-10+gap)/(cw+gap)));
+$("ikCols").value=c;refreshI(`Columns set to ${c} to fit the plate.`);
+});
+/* ---------- namedesk (block letters + bottom bar + script title) ---------- */
+function makeDesk(name,o){
+const txt=(o.upper?name.trim().toUpperCase():name.trim());
+if(!txt)return null;
+const S=8,fam=`"${o.font}",Impact,"Arial Narrow",sans-serif`;
+const mc=document.createElement("canvas").getContext("2d");
+mc.font=`${o.fwt} 100px ${fam}`;
+const hm=mc.measureText("H"),ch=hm.actualBoundingBoxAscent;
+if(!(ch>0))return null;
+const size=100*o.cap*S/ch;
+mc.font=`${o.fwt} ${size}px ${fam}`;
+const chars=[...txt],adv=chars.map(c=>mc.measureText(c).width),gp=o.sp*S;
+const nat=adv.reduce((a,b)=>a+b,0)+gp*(chars.length-1);
+const sx=Math.min(1,o.maxL*S/Math.max(1,nat));
+const capPx=Math.round(o.cap*S),barPx=Math.round(o.bar*S),pad=Math.round(2*S);
+const W=Math.ceil(nat*sx+2*pad),H=capPx+barPx+2*pad,bl=pad+capPx;
+const mk=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d",{willReadFrequently:true});g.fillStyle="#000";g.textAlign="left";g.textBaseline="alphabetic";return g;};
+const gL=mk();
+gL.save();gL.scale(sx,1);gL.font=`${o.fwt} ${size}px ${fam}`;
+let pen=pad/sx;chars.forEach((c,i)=>{gL.fillText(c,pen,bl);pen+=adv[i]+gp;});
+gL.restore();
+const M=maskOf(gL,W,H);
+let lx0=W,lx1=-1;
+for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(M[y*W+x]){if(x<lx0)lx0=x;if(x>lx1)lx1=x;}
+if(lx1<0)return null;
+if(barPx>0){const y0=Math.round(bl-0.4*S),y1=Math.min(H,bl+barPx);for(let y=y0;y<y1;y++)for(let x=lx0;x<=lx1;x++)M[y*W+x]=1;}
+// title
+let T=null;
+const title=(o.title||"").trim();
+if(title){
+const gT=mk();
+gT.font=`${o.twt} 100px "${o.tfont}",cursive`;
+let m=gT.measureText(title);
+const th=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+if(th>0){
+const ts=100*o.tH*S/th;
+gT.font=`${o.twt} ${ts}px "${o.tfont}",cursive`;
+m=gT.measureText(title);
+const bottom=bl-o.ty/100*capPx;
+const tx0=lx0+o.tx*S+m.actualBoundingBoxLeft,ty0=bottom-m.actualBoundingBoxDescent;
+gT.fillText(title,tx0,ty0);
+if(o.tb>0){gT.strokeStyle="#000";gT.lineJoin="round";gT.lineCap="round";gT.lineWidth=o.tb*S;gT.strokeText(title,tx0,ty0);}
+T=maskOf(gT,W,H);
+if(o.trim)for(let i=0;i<W*H;i++)if(!M[i])T[i]=0;
+}
+}
+let fx0=W,fy0=H,fx1=-1,fy1=-1;
+for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(M[y*W+x]){if(x<fx0)fx0=x;if(x>fx1)fx1=x;if(y<fy0)fy0=y;if(y>fy1)fy1=y;}
+const cx=(fx0+fx1+1)/2,cy=(fy0+fy1+1)/2,bA=[],tA=[];
+maskToBoxes(bA,M,W,H,-cx/S,cy/S,S,0,o.thick);
+if(T)maskToBoxes(tA,T,W,H,-cx/S,cy/S,S,o.thick,o.thick+o.raise);
+return {name,base:bA,frame:[],text:tA,w:(fx1-fx0+1)/S,h:(fy1-fy0+1)/S,zmax:o.thick+(T&&tA.length?o.raise:0),squeeze:sx,pos:[0,0]};
+}
+async function buildD(){
+const names=$("dkNames").value.split("\n").map(t=>t.trim()).filter(Boolean).slice(0,12);
+const [font,fwt]=$("dkFont").value.split("|"),[tfont,twt]=$("dkTFont").value.split("|");
+const o={font,fwt,tfont,twt,upper:$("dkUpper").checked,cap:num("dkCap",65),thick:Math.max(1,num("dkThick",22)),sp:Math.max(0,num("dkSpc",2)),maxL:Math.max(30,num("dkMaxL",222)),bar:Math.max(0,num("dkBarT",7)),title:$("dkTitle").value,tH:num("dkTH",22),tx:num("dkTX",9),ty:num("dkTY",67),raise:Math.max(0.2,num("dkTR",2)),tb:Math.max(0,num("dkTB",0.8)),trim:$("dkTrim").checked};
+try{await Promise.all([document.fonts.load(`${fwt} 40px "${font}"`,names.join(" ")||"A"),document.fonts.load(`${twt} 40px "${tfont}"`,o.title||"A")]);}catch(e){}
+const items=[];
+names.forEach(n=>{const it=makeDesk(n,o);if(it)items.push(it);});
+const cols=Math.max(1,Math.round(num("dkCols",1))),gap=Math.max(0,num("dkGap",6));
+const cellW=Math.max(0,...items.map(i=>i.w)),cellH=Math.max(0,...items.map(i=>i.h));
+const usedCols=Math.min(cols,items.length||1),rows=Math.ceil(items.length/cols)||1;
+const totalW=usedCols*cellW+(usedCols-1)*gap,totalD=rows*cellH+(rows-1)*gap;
+items.forEach((it,i)=>{const c=i%cols,r=Math.floor(i/cols);it.pos=[-totalW/2+cellW/2+c*(cellW+gap),totalD/2-cellH/2-r*(cellH+gap)];});
+return {kind:"desk",items,names,plateW:num("dkPW",256),plateD:num("dkPD",256),itemW:cellW,itemH:cellH,totalW,totalD,rows,usedCols,gap,cols,thick:Math.max(0,...items.map(i=>i.zmax)),squeeze:Math.min(1,...items.map(i=>i.squeeze)),single:viewMode==="single"};
+}
+function updateUID(){
+const b=built,n=b.items.length;
+$("count").textContent=n+(n===1?" namedesk":" namedesks");
+$("heroSpec").textContent=n?`${b.itemW.toFixed(0)} × ${b.itemH.toFixed(0)} mm · ${fmt(b.thick)} mm high`:"No names yet";
+$("dims").textContent=`${b.totalW.toFixed(1)} × ${b.totalD.toFixed(1)} × ${b.thick.toFixed(1)} mm`;
+const mg=5,fits=b.totalW+2*mg<=b.plateW&&b.totalD+2*mg<=b.plateD,st=$("dkStatus");
+if(!n){st.className="status bad";st.textContent="Add at least one name to build a preview.";}
+else if(fits){st.className="status";st.textContent=`${n} namedesk${n>1?"s":""} · ${b.usedCols} column${b.usedCols>1?"s":""} × ${b.rows} row${b.rows>1?"s":""} · ${b.totalW.toFixed(1)} × ${b.totalD.toFixed(1)} mm. Fits the plate with a 5 mm margin`;}
+else{st.className="status bad";st.textContent=`${b.totalW.toFixed(1)} × ${b.totalD.toFixed(1)} mm does not fit a ${b.plateW} × ${b.plateD} mm plate with a 5 mm margin. Lower Max length, reduce columns or enlarge the plate.`;}
+$("info").innerHTML=`<b>${n} namedesk${n===1?"":"s"} · ${fmt(b.thick)} mm high</b>Letters and bar print as one solid body.${b.squeeze<0.999?" The name was squeezed to "+Math.round(b.squeeze*100)+"% width to fit Max length.":""}`;
+$("sDkBase").style.background=$("dkcBase").value;$("sDkTitle").style.background=$("dkcTitle").value;
+}
+async function refreshD(msg){
+const t=++kTok,b=await buildD();
+if(t!==kTok)return;
+built=b;updateUID();drawScene();
+if(msg)$("msg").textContent=msg;
+}
+["dkcBase","dkcTitle"].forEach(id=>$(id).addEventListener("input",()=>{updateUID();drawScene();}));
+["dkNames","dkTitle","dkFont","dkUpper","dkCap","dkThick","dkSpc","dkMaxL","dkBarT","dkTFont","dkTH","dkTX","dkTY","dkTR","dkTB","dkTrim","dkCols","dkGap","dkPW","dkPD"].forEach(id=>{
+let t;const ev=($(id).type==="checkbox"||$(id).tagName==="SELECT")?"change":"input";
+$(id).addEventListener(ev,()=>{clearTimeout(t);t=setTimeout(()=>refreshD("Preview updated."),250);});
+});
+$("dkGen").addEventListener("click",()=>refreshD("Preview ready. Exports use your current settings."));
+$("dkFit").addEventListener("click",()=>{
+const cw=built&&built.kind==="desk"&&built.itemW?built.itemW:222,gap=num("dkGap",6),pw=num("dkPW",256);
+const c=Math.max(1,Math.floor((pw-10+gap)/(cw+gap)));
+$("dkCols").value=c;refreshD(`Columns set to ${c} to fit the plate.`);
+});
+/* ---------- auth ---------- */
+const BUILTIN=[
+{u:"IZWAN AFIQ",h:"efaf0fbfc89a5dc3672b7980d294907227f82efdc7614c5da84b4ae3adb39636",role:"super"},
+{u:"AISHAH ZULFA",h:"3956d529ed2e3cafac457809980feba1dc3d0ca71dbce47906ec219068f0b453",role:"user"}
+];
+const LS_USERS="nts_users",LS_SESSION="nts_session";
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+function extraUsers(){try{const a=JSON.parse(lsGet(LS_USERS)||"[]");return Array.isArray(a)?a.filter(x=>x&&x.u&&x.h):[]}catch(e){return []}}
+function allUsers(){
+const out=BUILTIN.map(x=>({u:x.u,h:x.h,role:x.role,src:"App code"}));
+const seen=new Set(out.map(x=>x.u.toLowerCase()));
+extraUsers().forEach(x=>{const k=String(x.u).toLowerCase();if(!seen.has(k)){seen.add(k);out.push({u:x.u,h:x.h,role:x.role==="super"?"super":"user",src:"This browser"});}});
+return out;
+}
+async function hashPw(u,p){
+const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("nametag-studio:"+u.trim().toLowerCase()+":"+p));
+return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+let me=null;
+const initials=n=>{const p=n.trim().split(/\s+/);return ((p[0]||"")[0]||"")+((p[1]||"")[0]||"");};
+function showStudio(){
+document.body.classList.remove("adminmode");$("adminView").hidden=true;
+$("navAdmin").classList.remove("on");$("navStudio").classList.add("on");
+}
+function showAdmin(){
+if(!me||me.role!=="super")return;
+document.body.classList.add("adminmode");$("adminView").hidden=false;
+$("navStudio").classList.remove("on");$("navAdmin").classList.add("on");
+$("umenu").hidden=true;renderUsers();
+}
+function applyAuth(){
+const on=!!me;
+document.body.classList.toggle("locked",!on);
+$("loginBtn").hidden=on;$("userChip").hidden=!on;
+const su=on&&me.role==="super";
+$("navAdmin").hidden=!su;$("adminBtn").hidden=!su;$("studioBtn").hidden=!su;
+if(on){$("uName").textContent=me.u;$("uAv").textContent=initials(me.u).toUpperCase();$("uRole").hidden=!su;}
+else{showStudio();$("umenu").hidden=true;}
+if(on){resize();setCamMode(camMode);}
+}
+$("lform").addEventListener("submit",async e=>{
+e.preventDefault();
+const u=$("lu").value.trim(),p=$("lp").value,err=$("lerr");
+err.hidden=true;
+let hh;
+try{hh=await hashPw(u,p);}catch(x){err.textContent="Login needs a secure (https) page.";err.hidden=false;return;}
+const f=allUsers().find(x=>x.u.toLowerCase()===u.toLowerCase()&&x.h===hh);
+if(!f){err.textContent="Wrong username or password.";err.hidden=false;$("lp").value="";return;}
+me={u:f.u,role:f.role};lsSet(LS_SESSION,f.u);$("lp").value="";applyAuth();
+});
+$("loginBtn").addEventListener("click",()=>$("lu").focus());
+const chip=$("userChip"),umenu=$("umenu");
+chip.addEventListener("click",e=>{if(umenu.contains(e.target))return;umenu.hidden=!umenu.hidden;});
+chip.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();umenu.hidden=!umenu.hidden;}});
+document.addEventListener("click",e=>{if(!umenu.hidden&&!chip.contains(e.target))umenu.hidden=true;});
+$("logoutBtn").addEventListener("click",()=>{me=null;lsDel(LS_SESSION);applyAuth();});
+$("adminBtn").addEventListener("click",showAdmin);
+$("studioBtn").addEventListener("click",()=>{umenu.hidden=true;showStudio();resize();});
+function renderUsers(){
+$("utbody").innerHTML=allUsers().map(x=>`<tr><td>${esc(x.u)}</td><td>${x.role==="super"?"Super admin":"User"}</td><td>${x.src}</td><td>${x.src==="This browser"?`<button data-del="${esc(x.u)}">Remove</button>`:""}</td></tr>`).join("");
+}
+const say=(t,bad)=>{const st=$("astat");st.className="status"+(bad?" bad":"");st.textContent=t;};
+$("addUser").addEventListener("click",async()=>{
+const u=$("nu").value.trim().replace(/\s+/g," ").toUpperCase(),p=$("np").value,role=$("nr").value;
+if(u.length<2||p.length<4){say("Enter a username and a password of at least 4 characters.",true);return;}
+if(allUsers().some(x=>x.u.toLowerCase()===u.toLowerCase())){say("That username already exists.",true);return;}
+const hh=await hashPw(u,p),ex=extraUsers();
+ex.push({u,h:hh,role});lsSet(LS_USERS,JSON.stringify(ex));
+$("nu").value="";$("np").value="";say(`Added ${u} as ${role==="super"?"super admin":"user"}.`);renderUsers();
+});
+$("utbody").addEventListener("click",e=>{
+const b=e.target.closest("button[data-del]");if(!b)return;
+const n=b.dataset.del.toLowerCase();
+if(me&&me.u.toLowerCase()===n){say("You can't remove the account you're signed in with.",true);return;}
+lsSet(LS_USERS,JSON.stringify(extraUsers().filter(x=>String(x.u).toLowerCase()!==n)));
+say(`Removed ${b.dataset.del}.`);renderUsers();
+});
+$("copyUsers").addEventListener("click",async()=>{
+const code=allUsers().map(x=>`{u:"${x.u}",h:"${x.h}",role:"${x.role}"}`).join(",\n");
+try{await navigator.clipboard.writeText(code);say("Copied. Send it to Claude to make these users permanent.");}
+catch(e){window.prompt("Copy this and send it to Claude:",code);}
+});
+[["dkCap","dkCapv"],["dkTH","dkTHv"],["dkTX","dkTXv"],["dkTY","dkTYv"],["ikRot","ikRotv"],["textH","textHv"],["kSize","kSizev"],["ckLetter","ckLetterv"],["ikSize","ikSizev"],["ikNameH","ikNameHv"],["ikX","ikXv"],["ikY","ikYv"],["ikLS","ikLSv"]].forEach(([i,o])=>{const sync=()=>{$(o).textContent=$(i).value;};$(i).addEventListener("input",sync);sync();});
+/* init */
+build();updateUI();
+resize();drawScene();setCamMode("top");
+ikStartup();ikRefreshSel();
+{const sv=lsGet(LS_SESSION);if(sv){const f=allUsers().find(x=>x.u.toLowerCase()===sv.toLowerCase());if(f)me={u:f.u,role:f.role};}applyAuth();}
+})();
+</script>
+</body>
+</html>
