@@ -226,7 +226,7 @@ label.f b{color:var(--ink)}
   <nav class="tools" aria-label="Tools">
     <button class="tool on" data-tool="Nametag"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 6h14l-4 12H3z"/></svg></span><span><b>Nametag</b><small>Professional name plates</small></span></button>
     <button class="tool" data-tool="Name keychain"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/></svg></span><span><b>Name keychain</b><small>Lettering, made personal</small></span></button>
-    <button class="tool" data-tool="Logo inserts"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 4l16 16"/></svg></span><span><b>Logo inserts</b><small>Separate print parts</small></span></button>
+    <button class="tool" data-tool="Nametag solo"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 4l16 16"/></svg></span><span><b>Nametag solo</b><small>Plain flat plate, no recess</small></span></button>
     <button class="tool" data-tool="Clicker"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></span><span><b>Clicker</b><small>Letter-by-letter MX clickers</small></span></button>
   <button class="tool" data-tool="Initial keychain"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 20V4h7a4 4 0 0 1 0 8H7"/><circle cx="17" cy="19" r="1.5"/></svg></span><span><b>Initial keychain</b><small>Big first letter, name cut out</small></span></button>
   <button class="tool" data-tool="Namedesk"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18h16M6 18V7h3l3 6 3-6h3v11"/></svg></span><span><b>Namedesk</b><small>Block-letter desk names</small></span></button>
@@ -258,6 +258,8 @@ AISHAH</textarea>
           <label class="f" style="grid-column:1/-1;flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="mergeFrame" checked> Merge frame with base (print as one body)</label>
                     <label class="f">Recess width (mm)<input class="field" type="number" id="recessW" value="23" min="0" max="80" step="1"></label>
           <label class="f">Recess depth (mm)<input class="field" type="number" id="recessD" value="1" min="0" max="3" step="0.5"></label>
+          <label class="f">Bridge width (mm)<input class="field" type="number" id="bridgeW" value="2" min="0" max="8" step="0.5"></label>
+          <p class="hint" style="grid-column:2/-1;margin:0;align-self:center">A wall (same height as the frame) between the recess and the name. 0 = no bridge.</p>
         </div>
 
         <div class="grid3">
@@ -292,7 +294,53 @@ AISHAH</textarea>
       </div>
       <div class="side-foot"><button class="go" id="gen" type="button">Generate preview <span>↗</span></button></div>
     </aside>
-    <aside class="side" id="sideKey" hidden>
+    <aside class="side" id="sideSolo" hidden>
+<div class="side-head">Nametag solo <span style="color:var(--muted)">⌃</span></div>
+<div class="side-body">
+<div>
+<label class="f" for="soNames">Names (one per line)</label>
+<textarea class="field" id="soNames" spellcheck="false">FARID
+SHAIFUL</textarea>
+<p class="hint" style="margin-top:6px">A plain flat plate with a thin border and raised name. No recess.</p>
+</div>
+<div>
+<label class="f" for="soTH">Text size: <b id="soTHv">9</b> mm</label>
+<input type="range" id="soTH" min="3" max="18" step="0.5" value="9">
+<p class="hint">Text shrinks automatically if it is too wide for the plate.</p>
+</div>
+<div class="grid2">
+<label class="f">Width (mm)<input class="field" type="number" id="soW" value="70" min="20" max="200"></label>
+<label class="f">Height (mm)<input class="field" type="number" id="soH" value="20" min="8" max="80"></label>
+<label class="f">Plate thickness (mm)<input class="field" type="number" id="soBase" value="2" min="0.8" max="6" step="0.2"></label>
+<label class="f">Text raise (mm)<input class="field" type="number" id="soRaise" value="0.6" min="0.2" max="3" step="0.2"></label>
+<label class="f">Border width (mm)<input class="field" type="number" id="soFW" value="1" min="0.4" max="5" step="0.1"></label>
+<label class="f">Border height (mm)<input class="field" type="number" id="soFH" value="0.6" min="0" max="3" step="0.2"></label>
+</div>
+<div class="grid3">
+<label class="sw"><input type="color" id="scBase" value="#111111"><span id="ssBase"></span>Plate</label>
+<label class="sw"><input type="color" id="scFrame" value="#ffffff"><span id="ssFrame"></span>Border</label>
+<label class="sw"><input type="color" id="scText" value="#ffffff"><span id="ssText"></span>Text</label>
+</div>
+<div>
+<label class="f" for="soPreset">Colour preset</label>
+<select class="field" id="soPreset"><option value="custom">Custom colours</option><option value="bw" selected>Black &amp; white</option><option value="gold">Black &amp; gold</option><option value="navy">Navy &amp; cream</option><option value="forest">Forest &amp; lime</option></select>
+</div>
+<p class="hint">3MF and STEP keep component colours (Base, Frame, Text). Assign filaments in your slicer; STL does not retain colours.</p>
+<hr>
+<h3 class="sec-title"><i>▦</i> Print plate</h3>
+<div class="grid2">
+<label class="f">Columns<input class="field" type="number" id="soCols" value="3" min="1" max="12"></label>
+<label class="f">Spacing (mm)<input class="field" type="number" id="soGap" value="3" min="0" max="20"></label>
+<label class="f">Plate width (mm)<input class="field" type="number" id="soPW" value="256" min="50" max="600"></label>
+<label class="f">Plate depth (mm)<input class="field" type="number" id="soPD" value="256" min="50" max="600"></label>
+</div>
+<button class="fit" id="soFit" type="button">Fit columns to plate</button>
+<div class="status" id="soStatus"></div>
+<p class="hint">Plate checks include a 5 mm margin on each side.</p>
+</div>
+<div class="side-foot"><button class="go" id="soGen" type="button">Generate preview <span>↗</span></button></div>
+</aside>
+<aside class="side" id="sideKey" hidden>
       <div class="side-head">Keychain settings <span style="color:var(--muted)">⌃</span></div>
       <div class="side-body">
         <div>
@@ -742,6 +790,7 @@ function build(){
     const px=-totalW/2+w/2+c*(w+gap), py=totalD/2-h/2-r*(h+gap);
     const bA=[],fA=[],tA=[];
     const sx=-w/2+fW+rw; // x where the raised text plate starts
+    const brW=rw>0?Math.max(0,Math.min(num("bridgeW",2),(w/2-fW)-sx-12)):0; // bridge wall next to the recess
     if(rw>0&&rd>0){
       const lo=base-rd;
       box(bA,-w/2,-h/2,0,sx,h/2,lo);                       // thin recess floor (incl. walls)
@@ -758,7 +807,12 @@ function build(){
       box(T,-w/2,-h/2+fW,zb,-w/2+fW,h/2-fW,base+fH);
       box(T,w/2-fW,-h/2+fW,zb,w/2,h/2-fW,base+fH);
     }
-    realTH=textBoxes(tA,n,w,h,fW+1.5,tH,base,base+Math.max(fH,0.6),(sx+(w/2-fW))/2,(w/2-fW)-sx);
+    if(brW>0){
+      // bridge: a wall across the full inner height, right beside the recess
+      const T=merge?bA:fA,zb=merge?base-Math.min(0.4,base/2):base,top=base+Math.max(fH,0.6);
+      box(T,sx,-h/2+fW,zb,sx+brW,h/2-fW,top);
+    }
+    realTH=textBoxes(tA,n,w,h,fW+1.5,tH,base,base+Math.max(fH,0.6),(sx+brW+(w/2-fW))/2,(w/2-fW)-(sx+brW));
     items.push({pos:[px,py],name:n,base:bA,frame:fA,text:tA});
   });
   built={items,plateW:pw,plateD:pdp,itemW:w,itemH:h,totalW,totalD,rows,usedCols,names,fW,base,fH,tH:realTH,reqTH:tH,gap,cols,single:viewMode==="single"};
@@ -1016,7 +1070,7 @@ $("preset").addEventListener("change",e=>{
   $("cBase").value=p[0];$("cFrame").value=p[1];$("cText").value=p[2];refresh("Colours updated.");
 });
 ["cBase","cFrame","cText"].forEach(id=>$(id).addEventListener("input",()=>{$("preset").value="custom";updateUI();drawScene();}));
-["names","mergeFrame","w","h","base","frameH","frameW","textH","recessW","recessD","cols","gap","pw","pd"].forEach(id=>{
+["names","mergeFrame","w","h","base","frameH","frameW","textH","recessW","recessD","bridgeW","cols","gap","pw","pd"].forEach(id=>{
   let t;$(id).addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>refresh("Preview updated."),250);});
 });
 $("gen").addEventListener("click",()=>refresh("Preview ready. Exports use your current settings."));
@@ -1031,7 +1085,7 @@ $("dl").addEventListener("click",e=>{e.stopPropagation();toggleMenu(menu.hidden)
 menu.addEventListener("click",e=>{const b=e.target.closest("button[data-x]");if(!b)return;toggleMenu(false);doExport(b.dataset.x);});
 document.addEventListener("click",e=>{if(!menu.hidden&&!menu.contains(e.target))toggleMenu(false);});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleMenu(false);});
-$("edit").addEventListener("click",()=>{const e=$({nametag:"names",keychain:"kNames",clicker:"ckNames",initial:"ikNames",desk:"dkNames"}[tool]);e.focus();e.scrollIntoView({behavior:"smooth",block:"center"});});
+$("edit").addEventListener("click",()=>{const e=$({nametag:"names",keychain:"kNames",clicker:"ckNames",initial:"ikNames",desk:"dkNames",solo:"soNames"}[tool]);e.focus();e.scrollIntoView({behavior:"smooth",block:"center"});});
 $("mode").addEventListener("click",e=>{
   const b=e.target.closest("button[data-m]");if(!b)return;
   viewMode=b.dataset.m;
@@ -1049,6 +1103,7 @@ document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{
 else if(t==="Clicker")setTool("clicker");
 else if(t==="Initial keychain")setTool("initial");
 else if(t==="Namedesk")setTool("desk");
+else if(t==="Nametag solo")setTool("solo");
   else $("msg").textContent=`${t} isn't built in this version yet.`;
 }));
 $("navAdmin").addEventListener("click",showAdmin);
@@ -1056,10 +1111,11 @@ $("navStudio").addEventListener("click",()=>{showStudio();resize();});
 
 
 /* ---------- keychain ---------- */
-const FN=()=>built&&built.kind==="keychain"?"keychains":built&&built.kind==="clicker"?"clickers":built&&built.kind==="initial"?"initial-keychains":built&&built.kind==="desk"?"namedesks":"nametags";
+const FN=()=>built&&built.kind==="keychain"?"keychains":built&&built.kind==="clicker"?"clickers":built&&built.kind==="initial"?"initial-keychains":built&&built.kind==="desk"?"namedesks":built&&built.kind==="solo"?"nametag-solo":"nametags";
 function curCols(){
   if(tool==="initial")return [$("ikcBase").value,$("ikcBase").value,$("ikcBase").value];
 if(tool==="desk")return [$("dkcBase").value,$("dkcBase").value,$("dkcTitle").value];
+if(tool==="solo")return [$("scBase").value,$("scFrame").value,$("scText").value];
 if(tool==="clicker")return [$("ckcBase").value,$("ckcKey").value,$("ckcText").value];
 return tool==="keychain"?[$("kcBase").value,$("kcBase").value,$("kcText").value]:[$("cBase").value,$("cFrame").value,$("cText").value];
 }
@@ -1280,7 +1336,8 @@ nametag:{side:"sideNametag",card:"Nametag",h:"Nametag studio",p:"Create professi
 keychain:{side:"sideKey",card:"Name keychain",h:"Name keychain",p:"Script lettering on a coloured outline, with a hole for the ring."},
 clicker:{side:"sideClick",card:"Clicker",h:"Clicker",p:"Name clickers: one MX keycap per letter, with base shapes, symbols and a keychain eyelet."},
 initial:{side:"sideInit",card:"Initial keychain",h:"Initial keychain",p:"The first letter becomes a big keychain, with the whole name cut through it."},
-desk:{side:"sideDesk",card:"Namedesk",h:"Namedesk",p:"Chunky block-letter desk names with a script title on top."}
+desk:{side:"sideDesk",card:"Namedesk",h:"Namedesk",p:"Chunky block-letter desk names with a script title on top."},
+solo:{side:"sideSolo",card:"Nametag solo",h:"Nametag solo",p:"A plain flat nametag plate with a thin border and raised name, no recess."}
 };
 function setTool(t){
 if(tool===t)return;
@@ -1293,6 +1350,7 @@ if(t==="keychain"){refreshK("Keychain ready. Exports use your current settings."
 else if(t==="clicker"){refreshC("Clicker ready. Exports use your current settings.").then(()=>setCamMode("top"));}
 else if(t==="initial"){refreshI("Initial keychain ready. Exports use your current settings.").then(()=>setCamMode("top"));}
 else if(t==="desk"){refreshD("Namedesk ready. Exports use your current settings.").then(()=>setCamMode("3d"));}
+else if(t==="solo"){kTok++;refreshS("Nametag solo ready. Exports use your current settings.");setCamMode("top");}
 else{kTok++;refresh("Preview ready. Exports use your current settings.");setCamMode("top");}
 }
 const kPresets={pink:["#ee3d96","#ffffff"],blue:["#2f7de1","#ffffff"],mint:["#3cc5a0","#ffffff"],purple:["#7b4fd6","#ffffff"],gold:["#141414","#d9b45a"]};
@@ -1758,6 +1816,57 @@ const cw=built&&built.kind==="desk"&&built.itemW?built.itemW:222,gap=num("dkGap"
 const c=Math.max(1,Math.floor((pw-10+gap)/(cw+gap)));
 $("dkCols").value=c;refreshD(`Columns set to ${c} to fit the plate.`);
 });
+/* ---------- nametag solo (plain flat plate, border + raised name) ---------- */
+function buildSolo(){
+const names=$("soNames").value.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,40);
+const w=Math.max(20,num("soW",70)),h=Math.max(8,num("soH",20)),base=Math.max(0.8,num("soBase",2)),fH=Math.max(0,num("soFH",0.6)),fW=Math.max(0.4,num("soFW",1)),tR=Math.max(0.2,num("soRaise",0.6)),tH=num("soTH",9);
+const cols=Math.max(1,Math.round(num("soCols",3))),gap=Math.max(0,num("soGap",3)),pw=num("soPW",256),pdp=num("soPD",256);
+const rows=Math.ceil(names.length/cols)||1,usedCols=Math.min(cols,names.length||1);
+const totalW=usedCols*w+(usedCols-1)*gap,totalD=rows*h+(rows-1)*gap;
+const items=[];let realTH=tH;
+names.forEach((n,i)=>{
+const c=i%cols,r=Math.floor(i/cols);
+const px=-totalW/2+w/2+c*(w+gap),py=totalD/2-h/2-r*(h+gap);
+const bA=[],fA=[],tA=[];
+box(bA,-w/2,-h/2,0,w/2,h/2,base);
+if(fH>0){
+box(fA,-w/2,-h/2,base,w/2,-h/2+fW,base+fH);
+box(fA,-w/2,h/2-fW,base,w/2,h/2,base+fH);
+box(fA,-w/2,-h/2+fW,base,-w/2+fW,h/2-fW,base+fH);
+box(fA,w/2-fW,-h/2+fW,base,w/2,h/2-fW,base+fH);
+}
+realTH=textBoxes(tA,n,w,h,fW+1.5,tH,base,base+tR,0,w-2*fW);
+items.push({pos:[px,py],name:n,base:bA,frame:fA,text:tA});
+});
+built={kind:"solo",items,plateW:pw,plateD:pdp,itemW:w,itemH:h,totalW,totalD,rows,usedCols,names,fW,base,fH,tR,tH:realTH,reqTH:tH,gap,cols,single:viewMode==="single"};
+return built;
+}
+function updateUIS(){
+const b=built,n=b.items.length;
+$("count").textContent=n+(n===1?" nametag":" nametags");
+$("heroSpec").textContent=`${fmt(b.itemW)} \u00d7 ${fmt(b.itemH)} mm \u00b7 Plate ${fmt(b.base)} mm \u00b7 Text +${fmt(b.tR)} mm`;
+const top=b.base+Math.max(b.fH,b.tR);
+$("dims").textContent=`${b.totalW.toFixed(1)} \u00d7 ${b.totalD.toFixed(1)} \u00d7 ${top.toFixed(1)} mm`;
+const m=5,fits=b.totalW+2*m<=b.plateW&&b.totalD+2*m<=b.plateD,st=$("soStatus");
+if(!n){st.className="status bad";st.textContent="Add at least one name to build a preview.";}
+else if(fits){st.className="status";st.textContent=`${n} nametag${n>1?"s":""} \u00b7 ${b.usedCols} column${b.usedCols>1?"s":""} \u00d7 ${b.rows} row${b.rows>1?"s":""} \u00b7 ${b.totalW.toFixed(1)} \u00d7 ${b.totalD.toFixed(1)} mm. Fits the plate with a 5 mm margin`;}
+else{st.className="status bad";st.textContent=`${b.totalW.toFixed(1)} \u00d7 ${b.totalD.toFixed(1)} mm does not fit a ${b.plateW} \u00d7 ${b.plateD} mm plate with a 5 mm margin. Reduce columns or spacing, or enlarge the plate.`;}
+$("info").innerHTML=`<b>${n} nametag${n===1?"":"s"} \u00b7 ${fmt(b.itemW)} \u00d7 ${fmt(b.itemH)} mm</b>Flat plate, no recess. Text height ${b.tH.toFixed(2)} mm${b.tH<b.reqTH-0.05?" (reduced to fit the width)":""}.`;
+["Base","Frame","Text"].forEach(k=>$("ss"+k).style.background=$("sc"+k).value);
+}
+function refreshS(msg){buildSolo();updateUIS();drawScene();if(msg)$("msg").textContent=msg;}
+$("soPreset").addEventListener("change",e=>{const p=presets[e.target.value];if(!p)return;$("scBase").value=p[0];$("scFrame").value=p[1];$("scText").value=p[2];refreshS("Colours updated.");});
+["scBase","scFrame","scText"].forEach(id=>$(id).addEventListener("input",()=>{$("soPreset").value="custom";updateUIS();drawScene();}));
+["soNames","soTH","soW","soH","soBase","soRaise","soFW","soFH","soCols","soGap","soPW","soPD"].forEach(id=>{
+let t;$(id).addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>{if(tool==="solo")refreshS("Preview updated.");},250);});
+});
+$("soGen").addEventListener("click",()=>refreshS("Preview ready. Exports use your current settings."));
+$("soFit").addEventListener("click",()=>{
+const w=num("soW",70),gap=num("soGap",3),pw=num("soPW",256);
+const c=Math.max(1,Math.floor((pw-10+gap)/(w+gap)));
+$("soCols").value=c;refreshS(`Columns set to ${c} to fit the plate.`);
+});
+{const o=document.getElementById("soTH"),v=document.getElementById("soTHv");const sy=()=>{v.textContent=o.value;};o.addEventListener("input",sy);sy();}
 /* ---------- auth ---------- */
 const BUILTIN=[
 {u:"IZWAN AFIQ",h:"efaf0fbfc89a5dc3672b7980d294907227f82efdc7614c5da84b4ae3adb39636",role:"super"},
