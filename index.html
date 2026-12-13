@@ -258,7 +258,7 @@ AISHAH</textarea>
           <label class="f" style="grid-column:1/-1;flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="mergeFrame" checked> Merge frame with base (print as one body)</label>
                     <label class="f">Recess width (mm)<input class="field" type="number" id="recessW" value="23" min="0" max="80" step="1"></label>
           <label class="f">Recess depth (mm)<input class="field" type="number" id="recessD" value="1" min="0" max="3" step="0.5"></label>
-          <label class="f">Bridge width (mm)<input class="field" type="number" id="bridgeW" value="2" min="0" max="8" step="0.5"></label>
+          <label class="f">Bridge width (mm)<input class="field" type="number" id="bridgeW" value="1" min="0" max="8" step="0.5"></label>
           <p class="hint" style="grid-column:2/-1;margin:0;align-self:center">A wall (same height as the frame) between the recess and the name. 0 = no bridge.</p>
         </div>
 
@@ -790,7 +790,7 @@ function build(){
     const px=-totalW/2+w/2+c*(w+gap), py=totalD/2-h/2-r*(h+gap);
     const bA=[],fA=[],tA=[];
     const sx=-w/2+fW+rw; // x where the raised text plate starts
-    const brW=rw>0?Math.max(0,Math.min(num("bridgeW",2),(w/2-fW)-sx-12)):0; // bridge wall next to the recess
+    const brW=rw>0?Math.max(0,Math.min(num("bridgeW",1),(w/2-fW)-sx-12)):0; // bridge wall next to the recess
     if(rw>0&&rd>0){
       const lo=base-rd;
       box(bA,-w/2,-h/2,0,sx,h/2,lo);                       // thin recess floor (incl. walls)
